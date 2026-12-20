@@ -1,0 +1,14 @@
+# The verified native release the suites download, and the tool they leave there.
+.native/
+
+# A local build of the command.
+/flashbrowse-go
+*.test
+*.out
+
+# Python bytecode from the tools in this repository.
+__pycache__/
+
+# Editors
+.idea/
+.vscode/

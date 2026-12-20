@@ -1,0 +1,1574 @@
+{
+  "schema": 1,
+  "generated_by": "tools/generate_spec.py",
+  "source": "the flashbrowse MCP server answering initialize and tools/list over stdio",
+  "requested_protocol_version": "2025-06-18",
+  "protocol_version": "2025-06-18",
+  "server_info": {
+    "name": "flashbrowse",
+    "version": "1.13.0"
+  },
+  "capabilities": {
+    "tools": {}
+  },
+  "instructions": null,
+  "tools": [
+    {
+      "description": "Navigates to a URL, applies stealth and network filtering, and returns the token-compressed, numbered semantic action tree. Use browser_screenshot on this same session for visuals (no second browser tool).",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "filename": {
+            "description": "Write the tree to this name under the configured file root instead of returning it, and answer with one summary line (where it went, bytes, lines, action ids), the same as --out on the CLI. A name with a path separator is refused.",
+            "type": "string"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "http_auth": {
+            "additionalProperties": false,
+            "description": "Credentials for an HTTP basic auth challenge on this navigation. Chrome only; never logged or written to the metrics trail.",
+            "properties": {
+              "password": {
+                "type": "string"
+              },
+              "username": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "username",
+              "password"
+            ],
+            "type": "object"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "resource_policy": {
+            "description": "Network load policy (tree size unchanged); full-render loads images/fonts for faithful screenshots",
+            "enum": [
+              "agent-default",
+              "text-only",
+              "full-render"
+            ],
+            "type": "string"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "text_only": {
+            "default": false,
+            "description": "Legacy: selects text-only resource policy",
+            "type": "boolean"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "description": "Target URL. The scheme may be omitted: https is assumed, and local hosts (localhost, 127.0.0.1, LAN addresses) use http. Allowed schemes: http, https, data, about:blank. A file:// URL is refused unless the server was started with --allow-file",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "type": "object"
+      },
+      "name": "browser_open"
+    },
+    {
+      "description": "Executes an interaction (click, tap, double_click, right_click, drag_and_drop, fill, hover, press_key, scroll, select) against a numbered action element ID. tap sends a real touch event at the element center, for a page that listens for touch instead of click.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "Interaction to perform",
+            "enum": [
+              "click",
+              "tap",
+              "double_click",
+              "right_click",
+              "drag_and_drop",
+              "fill",
+              "hover",
+              "press_key",
+              "scroll",
+              "select"
+            ],
+            "type": "string"
+          },
+          "action_id": {
+            "description": "Element ID number from the action tree (optional for press_key and viewport scroll)",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "amount": {
+            "description": "Pixel distance for 'scroll' (default 300)",
+            "type": "number"
+          },
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "dialog_action": {
+            "description": "Optional disposition for a native JavaScript dialog opened by this action",
+            "enum": [
+              "accept",
+              "dismiss"
+            ],
+            "type": "string"
+          },
+          "exact": {
+            "default": true,
+            "description": "Match the name exactly. When false the name is a case-insensitive substring.",
+            "type": "boolean"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "name": {
+            "description": "Accessible name of the element, together with role.",
+            "type": "string"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "prompt_text": {
+            "description": "Text supplied only when dialog_action is accept and a prompt opens",
+            "type": "string"
+          },
+          "role": {
+            "description": "Role of the element to act on, instead of action_id.",
+            "type": "string"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "selector": {
+            "description": "CSS selector of the element to act on, instead of action_id.",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "target_action_id": {
+            "description": "Destination element ID for drag_and_drop",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "description": "Text payload for 'fill', key or chord (e.g. Control+K) for 'press_key', direction for 'scroll', or option label for 'select'",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "browser_act"
+    },
+    {
+      "description": "Drives the mouse at viewport coordinates, for the things no action ID can reach: canvas, maps, custom drag handles, and anything a screenshot shows but the accessibility tree does not. Coordinates are CSS pixels in the visible viewport, with the origin at its top left, the same space getBoundingClientRect reports. A screenshot PNG is rendered at the device pixel ratio, so divide image pixels by that ratio before using them. Use browser_act for anything the action tree already exposes.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "click presses and releases at (x, y); double_click does it twice; right_click uses the secondary button; move only moves the pointer; down presses and holds; up releases a held button; drag presses at (x, y), moves to (to_x, to_y) and releases there; wheel turns the wheel at (x, y); tap sends a touch start and touch end at (x, y).",
+            "enum": [
+              "click",
+              "double_click",
+              "right_click",
+              "move",
+              "down",
+              "up",
+              "drag",
+              "wheel",
+              "tap"
+            ],
+            "type": "string"
+          },
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "button": {
+            "description": "Which button to press for click, down and up. Defaults to left.",
+            "enum": [
+              "left",
+              "middle",
+              "right"
+            ],
+            "type": "string"
+          },
+          "delta_x": {
+            "description": "Horizontal wheel delta in pixels. Negative scrolls left. Optional, defaults to 0.",
+            "type": "number"
+          },
+          "delta_y": {
+            "description": "Vertical wheel delta in pixels. Negative scrolls up. Optional, defaults to 0.",
+            "type": "number"
+          },
+          "dialog_action": {
+            "description": "How to handle the next JavaScript dialog the click raises. Defaults to the session policy.",
+            "enum": [
+              "accept",
+              "dismiss"
+            ],
+            "type": "string"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "prompt_text": {
+            "description": "Text to type into a prompt. Only valid with dialog_action=accept.",
+            "type": "string"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "to_x": {
+            "description": "X coordinate of the drag destination. Required for drag.",
+            "type": "number"
+          },
+          "to_y": {
+            "description": "Y coordinate of the drag destination. Required for drag.",
+            "type": "number"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          },
+          "x": {
+            "description": "X coordinate in viewport CSS pixels.",
+            "type": "number"
+          },
+          "y": {
+            "description": "Y coordinate in viewport CSS pixels.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "action",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "name": "browser_mouse"
+    },
+    {
+      "description": "Reads the current page again and returns its tree, without acting on it. This is the tool to reach for after a page changed on its own, and the place to pass tree_format, target (one subtree, addressed by an action id from the current tree), max_depth or geometry. A default call returns exactly the tree browser_open returns.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "filename": {
+            "description": "Write the tree to this name under the configured file root instead of returning it, and answer with one summary line (where it went, bytes, lines, action ids). A name with a path separator is refused.",
+            "type": "string"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_snapshot"
+    },
+    {
+      "description": "Extracts the visible text of the current page as clean Markdown, with headings, lists, code blocks and links. Every visible word is kept, including navigation and other boilerplate. The result ends with a line reporting how much of the page text the Markdown carries, and with a note when the page has collapsed sections: text behind a collapsed section is not rendered, so it is not in the tree either, and a click on that control reveals it.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {},
+        "type": "object"
+      },
+      "name": "browser_extract_markdown"
+    },
+    {
+      "description": "Evaluate a JavaScript expression in the live page and return the JSON-serialized result. A promise the expression returns is awaited, so the resolved value is returned instead of a pending promise; a rejected promise is an error that carries the rejection. Used for task success checks and diagnostics.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "expression": {
+            "description": "JS expression evaluated in the page (returnByValue, a returned promise is awaited)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expression"
+        ],
+        "type": "object"
+      },
+      "name": "browser_evaluate"
+    },
+    {
+      "description": "Captures a viewport, full-page, or element-clipped PNG of the current session (after browser_open/browser_act). Waits for images/network to settle. Use this tool instead of a separate browser MCP.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "description": "Optional action_id to clip the PNG to that element's bounding box",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "full_page": {
+            "default": false,
+            "type": "boolean"
+          },
+          "marks": {
+            "default": false,
+            "description": "Draw a numbered tag on every action ID visible in the capture, and return a text list of the marks. The numbers are the same action IDs browser_act accepts, so a vision model can act by number. Labels are composited after capture and never touch the page.",
+            "type": "boolean"
+          },
+          "prepare_lazy_content": {
+            "default": true,
+            "description": "Scroll the page to surface lazy-loaded images",
+            "type": "boolean"
+          },
+          "timeout_ms": {
+            "default": 8000,
+            "description": "Readiness polling budget after resource and lazy-content preparation, at most 60000 ms; a value below 500 is raised to 500. Preparation time is additional.",
+            "maximum": 60000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_screenshot"
+    },
+    {
+      "description": "Lists, selects, or closes pages in the current browser session.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "list",
+              "select",
+              "close"
+            ],
+            "type": "string"
+          },
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "target_id": {
+            "description": "Page target ID returned by list",
+            "type": "string"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "browser_tabs"
+    },
+    {
+      "description": "Imports or exports browser cookies and per-origin localStorage to a named JSON file confined to the configured storage-state root.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "import",
+              "export"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Simple file name without a path or extension",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "browser_storage_state"
+    },
+    {
+      "description": "Uploads one or more files to a file input. Paths are resolved inside the configured MCP file root.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "description": "Action ID of an input[type=file]",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "files": {
+            "description": "File names or relative paths under the configured MCP file root",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "action_id",
+          "files"
+        ],
+        "type": "object"
+      },
+      "name": "browser_upload"
+    },
+    {
+      "description": "Lists download progress or waits for one download to complete or fail. Downloads are saved under the configured MCP file root's downloads directory.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "default": "list",
+            "enum": [
+              "list",
+              "wait"
+            ],
+            "type": "string"
+          },
+          "guid": {
+            "description": "Download identifier returned by the list action",
+            "type": "string"
+          },
+          "timeout_ms": {
+            "default": 10000,
+            "description": "Maximum wait in ms, at most 20000; a value below 100 is raised to 100",
+            "maximum": 20000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_downloads"
+    },
+    {
+      "description": "Fills multiple form fields sequentially from the current action tree and returns the refreshed final tree.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fields": {
+            "description": "Ordered list of {action_id, value} entries to fill",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "action_id": {
+                  "description": "Element ID from the current action tree",
+                  "maximum": 4294967295,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "exact": {
+                  "default": true,
+                  "description": "Match the name exactly. When false the name is a case-insensitive substring.",
+                  "type": "boolean"
+                },
+                "name": {
+                  "description": "Accessible name of the field, together with role.",
+                  "type": "string"
+                },
+                "role": {
+                  "description": "Role of the field, instead of action_id.",
+                  "type": "string"
+                },
+                "selector": {
+                  "description": "CSS selector of the field, instead of action_id.",
+                  "type": "string"
+                },
+                "value": {
+                  "description": "Text value to enter",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "fields"
+        ],
+        "type": "object"
+      },
+      "name": "browser_fill_form"
+    },
+    {
+      "description": "Navigates session history back or forward, or reloads the current page, returning the refreshed semantic tree.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "back",
+              "forward",
+              "reload"
+            ],
+            "type": "string"
+          },
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "ignore_cache": {
+            "default": false,
+            "description": "Hard reload bypassing cache (only for action=reload)",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "browser_navigate"
+    },
+    {
+      "description": "Waits for text, a CSS selector (including open shadow roots), a URL substring, or network idle, then returns the refreshed semantic tree.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "auto_outline_tokens": {
+            "description": "Return the full tree within this token budget, otherwise the largest payload of it that fits: the compact grammar first, then the tree without optional annotations, then a page of whole subtrees with a cursor, then the outline. The report names the rung in `truncated_by`.",
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "geometry": {
+            "default": false,
+            "description": "Append a bounding box to every actionable line, in viewport CSS pixels, the same space browser_mouse uses.",
+            "type": "boolean"
+          },
+          "max_depth": {
+            "description": "Drop nodes deeper than this level from the tree. The result states how many nodes were omitted.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "network_idle_ms": {
+            "description": "Wait until network has been idle for this many ms; at most 90000, which composes with the 120 s outer tools/call budget",
+            "maximum": 90000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "outline": {
+            "default": false,
+            "description": "Render structural sections and headings with exact line, text, action and token accounting instead of the full tree.",
+            "type": "boolean"
+          },
+          "page": {
+            "description": "Start at this line of the untruncated tree. It is the `next_page` cursor a paged report returned, and it reads the next page of the same tree.",
+            "maximum": 9007199254740991,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "section": {
+            "description": "Render only the structural section with this outline handle, such as s2.",
+            "pattern": "^s[1-9][0-9]*$",
+            "type": "string"
+          },
+          "selector": {
+            "description": "Wait until this CSS selector matches",
+            "type": "string"
+          },
+          "target": {
+            "description": "Render only this action id and its descendants, with one line per ancestor above it. The result states how many lines fell outside the scope.",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "text": {
+            "description": "Wait until this visible text appears",
+            "type": "string"
+          },
+          "timeout_ms": {
+            "default": 10000,
+            "description": "Max wait duration in ms, at most 30000; a value below 100 is raised to 100",
+            "maximum": 30000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "tree_format": {
+            "default": "text",
+            "description": "Text grammar. `compact` writes role codes, the same decimal action ids and a one-space indent: the same nodes in fewer tokens.",
+            "enum": [
+              "text",
+              "compact"
+            ],
+            "type": "string"
+          },
+          "url": {
+            "description": "Wait until location.href contains this substring",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_wait_for"
+    },
+    {
+      "description": "Returns a locator for an element of the current tree, for example a CSS selector or a role and name pair. The locator is verified against the page: it is only reported as unique when it matches exactly that element. Use it to build a stable target for a later call.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action_id": {
+            "description": "Element ID from the current action tree",
+            "maximum": 4294967295,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "require_unique": {
+            "default": false,
+            "description": "Fail instead of returning a locator that does not identify exactly one element.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action_id"
+        ],
+        "type": "object"
+      },
+      "name": "browser_locator"
+    },
+    {
+      "description": "Searches the current tree for text or a regular expression, optionally filtered by role, and returns the matching lines with their action ids. Use it to find an element without reading the whole tree.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "limit": {
+            "default": 20,
+            "description": "The most hits to return. 0 returns no hits. The result always states the total number of matches.",
+            "maximum": 200,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "query": {
+            "description": "The text or the regular expression to look for.",
+            "type": "string"
+          },
+          "regex": {
+            "default": false,
+            "description": "Treat the query as a regular expression.",
+            "type": "boolean"
+          },
+          "role": {
+            "description": "Only match nodes with this role, for example button.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "type": "object"
+      },
+      "name": "browser_find"
+    },
+    {
+      "description": "Checks what the page currently shows, without changing it. The page is read again for every call, so a tree from an earlier moment cannot make a check pass. Returns one verdict per check and no tree: use this to confirm an outcome in one small call.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "description": "The checks to run. Every check needs a 'kind'. A 'visible' or 'value' check needs a target: an action_id, a selector, or a role with a name. A 'text_visible' check needs 'text'.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "action_id": {
+                  "description": "Element ID from the current action tree",
+                  "maximum": 4294967295,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "contains": {
+                  "description": "Text the value of the element must contain, for a value check.",
+                  "type": "string"
+                },
+                "equals": {
+                  "description": "The value the element must hold exactly, for a value check.",
+                  "type": "string"
+                },
+                "exact": {
+                  "default": true,
+                  "description": "Match the name exactly. When false the name is a case-insensitive substring.",
+                  "type": "boolean"
+                },
+                "kind": {
+                  "description": "visible: is the element rendered? text_visible: does the visible text match? value: does the element hold the expected value? An element that is not a form control has no value, so a value check on it fails.",
+                  "enum": [
+                    "visible",
+                    "text_visible",
+                    "value"
+                  ],
+                  "type": "string"
+                },
+                "name": {
+                  "description": "Accessible name of the element, together with role.",
+                  "type": "string"
+                },
+                "non_empty": {
+                  "default": false,
+                  "description": "The value of the element must not be empty, for a value check.",
+                  "type": "boolean"
+                },
+                "regex": {
+                  "description": "For a text_visible check: true when 'text' is a regular expression, matched against the whole visible text, so ^ and $ anchor the text and not one line of it. For a value check: the regular expression the value must match.",
+                  "type": [
+                    "boolean",
+                    "string"
+                  ]
+                },
+                "role": {
+                  "description": "Role of the element, instead of action_id.",
+                  "type": "string"
+                },
+                "selector": {
+                  "description": "CSS selector of the element, instead of action_id.",
+                  "type": "string"
+                },
+                "text": {
+                  "description": "The text to look for, for a text_visible check.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "checks"
+        ],
+        "type": "object"
+      },
+      "name": "browser_verify"
+    },
+    {
+      "description": "Lists, reads, writes, deletes and clears the cookies of the browser context. The scope is the browser context of the session, so a clear removes every cookie of that context, not only the ones of the current page. Returns the cookies as data and no tree.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "What to do with the cookies.",
+            "enum": [
+              "list",
+              "get",
+              "set",
+              "delete",
+              "clear"
+            ],
+            "type": "string"
+          },
+          "domain": {
+            "description": "The domain of the cookie. Defaults to the host of the current page.",
+            "type": "string"
+          },
+          "expires": {
+            "description": "The expiry of the cookie as a Unix timestamp in seconds.",
+            "type": "number"
+          },
+          "http_only": {
+            "description": "Whether the cookie is hidden from scripts.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "The name of the cookie, for get, set and delete.",
+            "type": "string"
+          },
+          "path": {
+            "description": "The path of the cookie. Defaults to /.",
+            "type": "string"
+          },
+          "same_site": {
+            "description": "The same-site policy of the cookie.",
+            "enum": [
+              "strict",
+              "lax",
+              "none"
+            ],
+            "type": "string"
+          },
+          "secure": {
+            "description": "Whether the cookie is restricted to a secure scheme.",
+            "type": "boolean"
+          },
+          "url": {
+            "description": "The URL the cookie belongs to.",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value of the cookie, for set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "browser_cookies"
+    },
+    {
+      "description": "Lists, reads, writes, deletes and clears the localStorage or sessionStorage of the current origin. The scope is the origin of the current document, and sessionStorage is per tab. Returns the entries as data and no tree.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "What to do with the storage area.",
+            "enum": [
+              "list",
+              "get",
+              "set",
+              "delete",
+              "clear"
+            ],
+            "type": "string"
+          },
+          "area": {
+            "description": "Which storage area to act on.",
+            "enum": [
+              "local",
+              "session"
+            ],
+            "type": "string"
+          },
+          "key": {
+            "description": "The key of the entry, for get, set and delete.",
+            "type": "string"
+          },
+          "value": {
+            "description": "The value of the entry, for set.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "area",
+          "action"
+        ],
+        "type": "object"
+      },
+      "name": "browser_web_storage"
+    },
+    {
+      "description": "Lists or clears captured browser console messages and uncaught JavaScript exceptions.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "default": "list",
+            "enum": [
+              "list",
+              "clear"
+            ],
+            "type": "string"
+          },
+          "level": {
+            "description": "Optional filter on the entry level. A misspelling used to answer an empty list, which reads as 'no console errors'; it is now refused with the list of levels.",
+            "enum": [
+              "log",
+              "warning",
+              "error",
+              "info",
+              "debug",
+              "exception"
+            ],
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_console"
+    },
+    {
+      "description": "Lists captured network requests, reads a response body by request_id, clears logs, or sets extra HTTP headers. Every listed entry carries body_available, which tells whether its response body can still be fetched. A request id that is unknown, or that carries no fetchable body, is an error that names the id.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "default": "list",
+            "enum": [
+              "list",
+              "body",
+              "clear",
+              "set_headers"
+            ],
+            "type": "string"
+          },
+          "failed_only": {
+            "default": false,
+            "description": "Only return failed or >=400 responses (for action=list)",
+            "type": "boolean"
+          },
+          "headers": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value map of extra HTTP headers (for action=set_headers). A header the browser owns (Host, Content-Length, Connection, Transfer-Encoding, Upgrade) is refused.",
+            "type": "object"
+          },
+          "request_id": {
+            "description": "Request ID from list (for action=body)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_network"
+    },
+    {
+      "description": "Adds, lists, or clears lazy Fetch request interception rules to mock responses or abort matching URLs.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "abort": {
+            "default": false,
+            "description": "If true, abort matching requests instead of fulfilling",
+            "type": "boolean"
+          },
+          "action": {
+            "default": "list",
+            "enum": [
+              "add",
+              "list",
+              "clear"
+            ],
+            "type": "string"
+          },
+          "body": {
+            "default": "",
+            "description": "Response body text",
+            "type": "string"
+          },
+          "content_type": {
+            "default": "application/json",
+            "description": "Content-Type header for mocked response",
+            "type": "string"
+          },
+          "status": {
+            "default": 200,
+            "description": "HTTP status code for mocked response",
+            "maximum": 599,
+            "minimum": 100,
+            "type": "integer"
+          },
+          "url_pattern": {
+            "description": "Substring or wildcard (*) URL pattern (required for action=add)",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_route"
+    },
+    {
+      "description": "Lists, creates, selects, or closes isolated incognito-like browser contexts sharing one Chrome process.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "default": "list",
+            "enum": [
+              "list",
+              "create",
+              "select",
+              "close"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "description": "Context name (required for create, select, close; cannot close 'default')",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_contexts"
+    },
+    {
+      "description": "Configures viewport/mobile emulation, timezone, locale, geolocation, and browser permissions on the active session.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "color_scheme": {
+            "description": "The color scheme the page sees.",
+            "enum": [
+              "light",
+              "dark",
+              "no-preference"
+            ],
+            "type": "string"
+          },
+          "forced_colors": {
+            "description": "The forced colors preference the page sees.",
+            "enum": [
+              "active",
+              "none"
+            ],
+            "type": "string"
+          },
+          "geolocation": {
+            "additionalProperties": false,
+            "properties": {
+              "accuracy": {
+                "default": 10.0,
+                "minimum": 0,
+                "type": "number"
+              },
+              "latitude": {
+                "maximum": 90,
+                "minimum": -90,
+                "type": "number"
+              },
+              "longitude": {
+                "maximum": 180,
+                "minimum": -180,
+                "type": "number"
+              }
+            },
+            "required": [
+              "latitude",
+              "longitude"
+            ],
+            "type": "object"
+          },
+          "locale": {
+            "description": "BCP-47 locale (e.g. ja-JP)",
+            "type": "string"
+          },
+          "max_touch_points": {
+            "default": 1,
+            "description": "The number of touch points the page reports. Needs 'touch' in the same call.",
+            "maximum": 10,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offline": {
+            "default": false,
+            "description": "Make the session fail every network request.",
+            "type": "boolean"
+          },
+          "permissions": {
+            "additionalProperties": false,
+            "properties": {
+              "grants": {
+                "items": {
+                  "enum": [
+                    "accessibilityEvents",
+                    "audioCapture",
+                    "backgroundSync",
+                    "backgroundFetch",
+                    "camera",
+                    "clipboardReadWrite",
+                    "clipboardSanitizedWrite",
+                    "displayCapture",
+                    "durableStorage",
+                    "geolocation",
+                    "idleDetection",
+                    "localFonts",
+                    "midi",
+                    "midiSysex",
+                    "nfc",
+                    "notifications",
+                    "paymentHandler",
+                    "periodicBackgroundSync",
+                    "pointerLock",
+                    "protectedMediaIdentifier",
+                    "sensors",
+                    "storageAccess",
+                    "top-level-storage-access",
+                    "videoCapture",
+                    "window-management"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "origin": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "grants"
+            ],
+            "type": "object"
+          },
+          "reduced_motion": {
+            "description": "The reduced motion preference the page sees.",
+            "enum": [
+              "reduce",
+              "no-preference"
+            ],
+            "type": "string"
+          },
+          "reset": {
+            "default": false,
+            "description": "Clear device metrics, geolocation, permission, media, offline and touch overrides",
+            "type": "boolean"
+          },
+          "timezone": {
+            "description": "IANA timezone ID (e.g. Asia/Tokyo)",
+            "type": "string"
+          },
+          "touch": {
+            "default": false,
+            "description": "Tell the page it runs on a touch device.",
+            "type": "boolean"
+          },
+          "viewport": {
+            "additionalProperties": false,
+            "properties": {
+              "device_scale_factor": {
+                "default": 1.0,
+                "exclusiveMinimum": 0,
+                "maximum": 10,
+                "type": "number"
+              },
+              "height": {
+                "maximum": 16384,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "mobile": {
+                "default": false,
+                "type": "boolean"
+              },
+              "width": {
+                "maximum": 16384,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "width",
+              "height"
+            ],
+            "type": "object"
+          }
+        },
+        "type": "object"
+      },
+      "name": "browser_emulate"
+    },
+    {
+      "description": "Exports the current page to a PDF file confined under the configured MCP file root's pdfs directory and returns {path, bytes}. Temporarily lifts font/image blocks, retries blocked resources, and performs a bounded best-effort readiness wait before printing. Preparation work can add time beyond timeout_ms.",
+      "inputSchema": {
+        "additionalProperties": false,
+        "properties": {
+          "landscape": {
+            "default": false,
+            "type": "boolean"
+          },
+          "margin_bottom": {
+            "description": "Bottom margin in inches (default ~0.39)",
+            "minimum": 0,
+            "type": "number"
+          },
+          "margin_left": {
+            "description": "Left margin in inches (default ~0.39)",
+            "minimum": 0,
+            "type": "number"
+          },
+          "margin_right": {
+            "description": "Right margin in inches (default ~0.39)",
+            "minimum": 0,
+            "type": "number"
+          },
+          "margin_top": {
+            "description": "Top margin in inches (default ~0.39)",
+            "minimum": 0,
+            "type": "number"
+          },
+          "name": {
+            "description": "Simple file name without path or extension",
+            "type": "string"
+          },
+          "paper_height": {
+            "description": "Fallback paper height in inches (default 11); an applicable CSS @page size takes precedence when prefer_css_page_size is true",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "paper_width": {
+            "description": "Fallback paper width in inches (default 8.5); an applicable CSS @page size takes precedence when prefer_css_page_size is true",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "prefer_css_page_size": {
+            "default": false,
+            "description": "Prefer a size declared by the page's CSS @page rule; paper_width/paper_height are used when no CSS page size is declared",
+            "type": "boolean"
+          },
+          "prepare_lazy_content": {
+            "default": true,
+            "description": "Scroll the page to surface lazy-loaded images before export",
+            "type": "boolean"
+          },
+          "print_background": {
+            "default": true,
+            "type": "boolean"
+          },
+          "scale": {
+            "default": 1.0,
+            "maximum": 2.0,
+            "minimum": 0.1,
+            "type": "number"
+          },
+          "timeout_ms": {
+            "default": 8000,
+            "description": "Readiness polling budget after resource and lazy-content preparation, at most 60000 ms; a value below 500 is raised to 500. Preparation time is additional.",
+            "maximum": 60000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "name": "browser_pdf"
+    }
+  ]
+}

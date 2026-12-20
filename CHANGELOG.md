@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to this module are recorded here. The module is versioned
+with the native release it pins, so a module version and a native version are
+the same number.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The native release this module drives is recorded in `pins/native.json`, and a
+change of that pin is a module change of its own.
+
+## 1.13.0 - 2026-12-20
+
+The first release of the module at `github.com/nhrbuilds/flashbrowse-go`,
+pinning native flashbrowse v1.13.0.
+
+The module was developed before this release as one directory of a repository
+that held several clients, so its import path is new with this tag: the package,
+`cmd/flashbrowse-go`, the spec files and the pin tools now sit at the root of
+this repository, and the import path is `github.com/nhrbuilds/flashbrowse-go`.
+
+### Added
+
+- The client: typed calls for `open`, `act`, `dump`, `bench`, `setup`, `doctor`,
+  `stats`, `update` and `close`, a pass-through `Run`, a `Spawn` that hands back
+  the child, and a `context.Context` on every call.
+- An MCP client over the official Go MCP SDK, in blocking form, with bounded
+  lines, the server's stderr tail, and a shutdown that repeats safely.
+- Verified binary resolution: a configured path, the managed copy re-hashed
+  before every run, `PATH`, and the pinned archive, whose length and SHA-256 are
+  checked while it downloads and whose executable is hashed again.
+- Persistent session records with a heartbeat lock, theft of a dead process's
+  lock, and an attached tab closed over the DevTools endpoint.
+- `cmd/flashbrowse-go`, a pass-through to the native CLI that returns the
+  child's exit code.
+- The bundled pin at `internal/pins/native.json`, and `pins/native.json` at the
+  root as its source of truth.
+- `spec/cli-flags.json`, `spec/tool-surface.json` and `spec/conformance.json`
+  with the tools that regenerate and verify them.
+- CI on Go 1.27.2, Go 1.25.9 and Go 1.25.0, with `-race`, gofmt, vet,
+  staticcheck, golangci-lint, the pin gate and the surface gate.

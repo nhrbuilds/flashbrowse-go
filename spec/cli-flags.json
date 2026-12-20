@@ -1,0 +1,2807 @@
+{
+  "schema": 1,
+  "generated_by": "tools/generate_spec.py",
+  "source": "the flashbrowse binary's own --help output",
+  "version": "flashbrowse 1.13.0",
+  "global": {
+    "about": "Browser controller and MCP server for LLM agents, over Chrome DevTools Protocol or Firefox WebDriver BiDi",
+    "usage": "flashbrowse [OPTIONS] <COMMAND>",
+    "positionals": [],
+    "flags": [
+      {
+        "name": "--engine",
+        "short": null,
+        "value": "engine",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [
+          "chrome",
+          "chromium",
+          "firefox"
+        ],
+        "default": "chrome",
+        "env": "FLASHBROWSE_ENGINE",
+        "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+      },
+      {
+        "name": "--chrome-path",
+        "short": null,
+        "value": "chrome_path",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": "CHROME_PATH",
+        "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+      },
+      {
+        "name": "--firefox-path",
+        "short": null,
+        "value": "firefox_path",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": "FIREFOX_PATH",
+        "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+      },
+      {
+        "name": "--chrome-variant",
+        "short": null,
+        "value": "chrome_variant",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [
+          "shell",
+          "full"
+        ],
+        "default": null,
+        "env": "FLASHBROWSE_CHROME_VARIANT",
+        "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+      },
+      {
+        "name": "--text-only",
+        "short": null,
+        "value": null,
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": null,
+        "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+      },
+      {
+        "name": "--full-render",
+        "short": null,
+        "value": null,
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": null,
+        "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+      },
+      {
+        "name": "--resource-policy",
+        "short": null,
+        "value": "resource_policy",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": null,
+        "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+      },
+      {
+        "name": "--stealth-profile",
+        "short": null,
+        "value": "stealth_profile",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [
+          "host-native",
+          "windows"
+        ],
+        "default": "host-native",
+        "env": null,
+        "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+      },
+      {
+        "name": "--wss-ca-file",
+        "short": null,
+        "value": "wss_ca_file",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": "FLASHBROWSE_WSS_CA_FILE",
+        "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+      },
+      {
+        "name": "--wss-insecure",
+        "short": null,
+        "value": null,
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": null,
+        "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+      },
+      {
+        "name": "--no-sandbox",
+        "short": null,
+        "value": "no_sandbox",
+        "optional_value": true,
+        "variadic_value": false,
+        "possible_values": [
+          "true",
+          "false"
+        ],
+        "default": null,
+        "env": null,
+        "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+      },
+      {
+        "name": "--allow-file",
+        "short": null,
+        "value": "allow_file",
+        "optional_value": true,
+        "variadic_value": false,
+        "possible_values": [
+          "true",
+          "false"
+        ],
+        "default": null,
+        "env": null,
+        "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+      },
+      {
+        "name": "--verbose",
+        "short": "v",
+        "value": null,
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": null,
+        "help": "Enable debug logging to stderr"
+      },
+      {
+        "name": "--log-format",
+        "short": null,
+        "value": "log_format",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [
+          "text",
+          "json"
+        ],
+        "default": "text",
+        "env": null,
+        "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+      },
+      {
+        "name": "--tree-format",
+        "short": null,
+        "value": "tree_format",
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [
+          "text",
+          "compact"
+        ],
+        "default": "text",
+        "env": "FLASHBROWSE_TREE_FORMAT",
+        "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+      },
+      {
+        "name": "--help",
+        "short": "h",
+        "value": null,
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": null,
+        "help": "Print help (see a summary with '-h')"
+      },
+      {
+        "name": "--version",
+        "short": "V",
+        "value": null,
+        "optional_value": false,
+        "variadic_value": false,
+        "possible_values": [],
+        "default": null,
+        "env": null,
+        "help": "Print version"
+      }
+    ]
+  },
+  "commands": {
+    "mcp": {
+      "about": "Start the Model Context Protocol stdio server for AI agents",
+      "usage": "flashbrowse mcp [OPTIONS]",
+      "positionals": [],
+      "flags": [
+        {
+          "name": "--cdp-url",
+          "short": null,
+          "value": "cdp_url",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Attach to an existing Chrome debugging endpoint instead of launching"
+        },
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--bidi-url",
+          "short": null,
+          "value": "bidi_url",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Attach to an existing Firefox WebDriver BiDi endpoint instead of launching"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--user-data-dir",
+          "short": null,
+          "value": "user_data_dir",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Launch browser with this profile directory"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--storage-state-root",
+          "short": null,
+          "value": "storage_state_root",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Confine MCP browser storage-state files to this directory"
+        },
+        {
+          "name": "--file-root",
+          "short": null,
+          "value": "file_root",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Confine MCP uploads and downloads to this directory"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "open": {
+      "about": "Open a URL and display the token-compressed action tree",
+      "usage": "flashbrowse open [OPTIONS] <URL>",
+      "positionals": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false,
+          "help": "Target URL. The scheme may be omitted: https is assumed, and local hosts (localhost, 127.0.0.1, LAN addresses) use http"
+        }
+      ],
+      "flags": [
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--session-id",
+          "short": null,
+          "value": "session_id",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Keep the browser alive for `act` (session id)"
+        },
+        {
+          "name": "--cdp-url",
+          "short": null,
+          "value": "cdp_url",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Attach to an existing Chrome debugging endpoint instead of launching"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--bidi-url",
+          "short": null,
+          "value": "bidi_url",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Attach to an existing Firefox WebDriver BiDi endpoint instead of launching"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--user-data-dir",
+          "short": null,
+          "value": "user_data_dir",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Launch browser with this profile directory"
+        },
+        {
+          "name": "--geometry",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Append a bounding box to every actionable line, in viewport CSS pixels"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--max-depth",
+          "short": null,
+          "value": "max_depth",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Drop nodes deeper than this level from the tree. The output states how many nodes were omitted"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--target",
+          "short": null,
+          "value": "target",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Render only this action ID and its descendants. The output states how many lines fell outside the scope"
+        },
+        {
+          "name": "--outline",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Render structural sections and headings with exact omission counts"
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--auto-outline-tokens",
+          "short": null,
+          "value": "auto_outline_tokens",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Return the full tree within this estimated token budget, otherwise an outline"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--section",
+          "short": null,
+          "value": "section",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Render only the structural section identified by a handle such as s2"
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--page",
+          "short": null,
+          "value": "page",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Start at this line of the untruncated tree. It is the `page=` cursor a paged output reports, and it reads the next page of the same tree in the compact grammar a page is always written in"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--out",
+          "short": null,
+          "value": "out",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Write the tree to this file and print one summary line, instead of writing the whole tree to stdout"
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "act": {
+      "about": "Execute a direct action against a persistent tab session",
+      "usage": "flashbrowse act [OPTIONS] --session-id <SESSION_ID> <ACTION_ID>",
+      "positionals": [
+        {
+          "name": "action_id",
+          "required": true,
+          "variadic": false,
+          "help": "Action id, e.g. `3` for `[3]`"
+        }
+      ],
+      "flags": [
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--session-id",
+          "short": null,
+          "value": "session_id",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Persistent session id (from `open --session-id`)"
+        },
+        {
+          "name": "--action",
+          "short": null,
+          "value": "action",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "click",
+            "tap",
+            "double_click",
+            "right_click",
+            "drag_and_drop",
+            "fill",
+            "hover",
+            "press_key",
+            "scroll",
+            "select",
+            "upload"
+          ],
+          "default": "click",
+          "env": null,
+          "help": "Action to perform. The value is checked while the command line is parsed, so an unusable action fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--value",
+          "short": null,
+          "value": "value",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Text payload for `fill`, key for `press_key`, direction for `scroll`, or file path for `upload`"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--outline",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Render structural sections and headings with exact omission counts"
+        },
+        {
+          "name": "--auto-outline-tokens",
+          "short": null,
+          "value": "auto_outline_tokens",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Return the full tree within this estimated token budget, otherwise an outline"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--section",
+          "short": null,
+          "value": "section",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Render only the structural section identified by a handle such as s2"
+        },
+        {
+          "name": "--page",
+          "short": null,
+          "value": "page",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Start at this line of the untruncated tree. It is the `page=` cursor a paged output reports, and it reads the next page of the same tree in the compact grammar a page is always written in"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "dump": {
+      "about": "Extract Markdown, the compressed AXTree, or the raw CDP AX tree",
+      "usage": "flashbrowse dump [OPTIONS] <URL>",
+      "positionals": [
+        {
+          "name": "url",
+          "required": true,
+          "variadic": false,
+          "help": "Target URL. The scheme may be omitted: https is assumed, and local hosts (localhost, 127.0.0.1, LAN addresses) use http"
+        }
+      ],
+      "flags": [
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--format",
+          "short": null,
+          "value": "format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "markdown",
+            "axtree",
+            "axtree-nested",
+            "raw",
+            "fidelity"
+          ],
+          "default": "markdown",
+          "env": null,
+          "help": "Output format: `markdown`, `axtree` (compressed flat list), `axtree-nested` (compressed, indented by depth), `raw`, or `fidelity` (raw and rendered snapshots from one open) (uncompressed CDP AX tree as JSON)"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--no-prune",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Skip compressor pruning (eval arm C/D): every non-ignored AX node"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--strict",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Fail with a non-zero exit code when the extraction looks incomplete: the Markdown covers less than 95% of the page text"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--min-words",
+          "short": null,
+          "value": "min_words",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": "0",
+          "env": null,
+          "help": "Fail with a non-zero exit code when the Markdown carries fewer words than this. 0 (the default) does not check the size"
+        },
+        {
+          "name": "--geometry",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Append a bounding box to every actionable line, in viewport CSS pixels. Only the tree formats carry a tree"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--max-depth",
+          "short": null,
+          "value": "max_depth",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Drop nodes deeper than this level from the tree. The output states how many nodes were omitted, and --strict fails on a depth-limited extraction"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--target",
+          "short": null,
+          "value": "target",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Render only this action ID and its descendants"
+        },
+        {
+          "name": "--outline",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Render structural sections and headings with exact omission counts"
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--auto-outline-tokens",
+          "short": null,
+          "value": "auto_outline_tokens",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Return the full tree within this estimated token budget, otherwise an outline"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--section",
+          "short": null,
+          "value": "section",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Render only the structural section identified by a handle such as s2"
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--page",
+          "short": null,
+          "value": "page",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Start at this line of the untruncated tree. It is the `page=` cursor a paged output reports, and it reads the next page of the same tree in the compact grammar a page is always written in"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--out",
+          "short": null,
+          "value": "out",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Write the payload to this file instead of stdout"
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "bench": {
+      "about": "Run token and latency benchmarks against targets",
+      "usage": "flashbrowse bench [OPTIONS] [URLS]...",
+      "positionals": [
+        {
+          "name": "urls",
+          "required": false,
+          "variadic": true,
+          "help": "URLs to benchmark (defaults to `https://example.com`). The scheme may be omitted: https is assumed, and local hosts use http"
+        }
+      ],
+      "flags": [
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--geometry",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Also measure the cost of the opt-in geometry, with sequential rebuilds of the same page"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "setup": {
+      "about": "Download managed Chrome-for-Testing (no manual install needed)",
+      "usage": "flashbrowse setup [OPTIONS]",
+      "positionals": [],
+      "flags": [
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--force",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Re-download even if already installed"
+        },
+        {
+          "name": "--chrome",
+          "short": null,
+          "value": "chrome",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": "shell",
+          "env": null,
+          "help": "Which build to download: `shell` (the small headless shell, the default) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process)"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "doctor": {
+      "about": "Diagnose the environment (Chrome, cache, disk, memory, sessions)",
+      "usage": "flashbrowse doctor [OPTIONS]",
+      "positionals": [],
+      "flags": [
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--json",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Machine-readable output"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "stats": {
+      "about": "Show aggregated metrics (latency, tokens, error rate)",
+      "usage": "flashbrowse stats [OPTIONS]",
+      "positionals": [],
+      "flags": [
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--limit",
+          "short": null,
+          "value": "limit",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": "200",
+          "env": null,
+          "help": "How many recent operations to include"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--json",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Machine-readable output"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "update": {
+      "about": "Update flashbrowse to the latest release (respects FLASHBROWSE_UPDATE_CHANNEL)",
+      "usage": "flashbrowse update [OPTIONS]",
+      "positionals": [],
+      "flags": [
+        {
+          "name": "--check",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Only check if a newer release is available without installing"
+        },
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    },
+    "close": {
+      "about": "Stop a persistent `--session-id` browser",
+      "usage": "flashbrowse close [OPTIONS] --session-id <SESSION_ID>",
+      "positionals": [],
+      "flags": [
+        {
+          "name": "--engine",
+          "short": null,
+          "value": "engine",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "chrome",
+            "chromium",
+            "firefox"
+          ],
+          "default": "chrome",
+          "env": "FLASHBROWSE_ENGINE",
+          "help": "Browser engine: `chrome` (default, CDP) or `firefox` (WebDriver BiDi)"
+        },
+        {
+          "name": "--session-id",
+          "short": null,
+          "value": "session_id",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Persistent session id"
+        },
+        {
+          "name": "--chrome-path",
+          "short": null,
+          "value": "chrome_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "CHROME_PATH",
+          "help": "Explicit Chromium path (overrides `CHROME_PATH`/`CHROME_BINARY`)"
+        },
+        {
+          "name": "--firefox-path",
+          "short": null,
+          "value": "firefox_path",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FIREFOX_PATH",
+          "help": "Explicit Firefox path (overrides `FIREFOX_PATH`)"
+        },
+        {
+          "name": "--chrome-variant",
+          "short": null,
+          "value": "chrome_variant",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "shell",
+            "full"
+          ],
+          "default": null,
+          "env": "FLASHBROWSE_CHROME_VARIANT",
+          "help": "Which Chromium build to prefer: `shell` (the small headless shell) or `full` (the full Chrome for Testing build, which separates a cross-site frame into its own process). Env `FLASHBROWSE_CHROME_VARIANT` sets it too"
+        },
+        {
+          "name": "--text-only",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Block decorative media in addition to fonts/trackers. Env `FLASHBROWSE_TEXT_ONLY=1|true|yes` enables it; `0|false|no` disables (bare clap bool-env would treat \"false\" as true - parsed manually)"
+        },
+        {
+          "name": "--full-render",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Load images and fonts (trackers still blocked) for faithful screenshots"
+        },
+        {
+          "name": "--resource-policy",
+          "short": null,
+          "value": "resource_policy",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Resource load policy: `agent-default`, `text-only`, or `full-render`. Env `FLASHBROWSE_RESOURCE_POLICY` is used when this flag is absent. The value is checked while the command line is parsed, so an unusable value fails with the usage error and the exit code an unknown flag gets, instead of a different exit code for the same kind of mistake."
+        },
+        {
+          "name": "--stealth-profile",
+          "short": null,
+          "value": "stealth_profile",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "host-native",
+            "windows"
+          ],
+          "default": "host-native",
+          "env": null,
+          "help": "Stealth User-Agent/platform/Client-Hints profile: `host-native` (default) or `windows`"
+        },
+        {
+          "name": "--wss-ca-file",
+          "short": null,
+          "value": "wss_ca_file",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": "FLASHBROWSE_WSS_CA_FILE",
+          "help": "Extra certificate authorities for an encrypted `wss://` endpoint. The file is a PEM bundle. The certificates are trusted in addition to the system roots and the bundled web roots."
+        },
+        {
+          "name": "--wss-insecure",
+          "short": null,
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Accept any certificate for an encrypted `wss://` endpoint. This switches the authentication of the server off, so it belongs to a self-signed development endpoint and nowhere else. The endpoint is never downgraded to a plain `ws://` connection."
+        },
+        {
+          "name": "--no-sandbox",
+          "short": null,
+          "value": "no_sandbox",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Disable the browser sandbox (containers, CI, or a host where the sandbox cannot start). Env `FLASHBROWSE_NO_SANDBOX=1` does the same, and this flag wins over that variable: `--no-sandbox=false` keeps the sandbox on even when the variable says otherwise"
+        },
+        {
+          "name": "--allow-file",
+          "short": null,
+          "value": "allow_file",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--verbose",
+          "short": "v",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Enable debug logging to stderr"
+        },
+        {
+          "name": "--log-format",
+          "short": null,
+          "value": "log_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "json"
+          ],
+          "default": "text",
+          "env": null,
+          "help": "Log format on stderr: `text` (default) or `json` (one object per line)"
+        },
+        {
+          "name": "--tree-format",
+          "short": null,
+          "value": "tree_format",
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [
+            "text",
+            "compact"
+          ],
+          "default": "text",
+          "env": "FLASHBROWSE_TREE_FORMAT",
+          "help": "Text grammar for a rendered tree: `text` (the default, unchanged since 1.8) or `compact` (role codes, decimal action ids, one-space indent). A compact tree spends about 13 percent fewer tokens for the same content. Env `FLASHBROWSE_TREE_FORMAT` sets it too"
+        },
+        {
+          "name": "--help",
+          "short": "h",
+          "value": null,
+          "optional_value": false,
+          "variadic_value": false,
+          "possible_values": [],
+          "default": null,
+          "env": null,
+          "help": "Print help (see a summary with '-h')"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,106 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # A skip is not a green result: the suite fails when the native binary is
+  # missing instead of skipping the cases that need it.
+  FLASHBROWSE_REQUIRE_TEST_DEPS: "1"
+
+jobs:
+  checks:
+    name: Repository checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: No em dash or en dash
+        run: node scripts/check-dashes.mjs
+      - name: Markdown links resolve
+        run: python3 scripts/check-links.py
+      - name: Fetch the pinned native release
+        id: native
+        run: |
+          binary="$(python3 tools/fetch_native.py)"
+          echo "binary=$binary" >> "$GITHUB_OUTPUT"
+      - name: The bundled pin matches the root pin
+        run: python3 tools/sync_pins.py --check
+      - name: The generated surface matches the pinned binary
+        run: python3 tools/generate_spec.py --check
+        env:
+          FLASHBROWSE_BIN: ${{ steps.native.outputs.binary }}
+
+  go:
+    name: Go ${{ matrix.go }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # The declared floor, the newest patch of that line, and the newest
+        # release: the three versions the README claims.
+        go: ["1.27.2", "1.25.9", "1.25.0"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ matrix.go }}
+          cache-dependency-path: go.sum
+      - name: gofmt
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: go build
+        run: go build ./...
+      - name: go vet
+        run: go vet ./...
+      # staticcheck 2026.2.2 needs Go 1.26 to build, so the analyzers run on the
+      # newest toolchain in the matrix, which is where a lint finding has to be
+      # fixed. The 1.25 jobs prove the declared floor still builds, vets and
+      # tests, and they must not be given a toolchain they cannot install.
+      - name: staticcheck
+        if: matrix.go == '1.27.2'
+        run: |
+          go install honnef.co/go/tools/cmd/staticcheck@2026.2.2
+          "$(go env GOPATH)/bin/staticcheck" ./...
+      - name: golangci-lint
+        if: matrix.go == '1.27.2'
+        uses: golangci/golangci-lint-action@v10.0.0
+        with:
+          version: v2.16.0
+      - name: Fetch the pinned native release
+        run: echo "FLASHBROWSE_TEST_BINARY=$(python3 tools/fetch_native.py)" >> "$GITHUB_ENV"
+      - name: go test
+        run: go test ./...
+      - name: go test -race
+        if: matrix.go == '1.27.2'
+        run: go test -race ./...
+
+  workflows:
+    name: Workflow lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12

@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "repository": "nhrbuilds/flashbrowse",
+  "tag": "v1.13.0",
+  "version": "1.13.0",
+  "commit": "1ab8a685a6583cc9889da4e96beb6b5c95f23c05",
+  "release_url": "https://github.com/nhrbuilds/flashbrowse/releases/tag/v1.13.0",
+  "release_manifest": "release-manifest.json",
+  "checksums": "SHA256SUMS",
+  "assets": [
+    {
+      "name": "flashbrowse-linux-x86_64.tar.gz",
+      "os": "linux",
+      "arch": "x86_64",
+      "format": "tar.gz",
+      "executable": "flashbrowse",
+      "size": 4433254,
+      "sha256": "8f4f3cfa0a8e56e84fd5349dd041049cea9c1484d81357b81d4e44ee715d327a",
+      "binary_sha256": "c87b5add707e4a8985e4e83edc57821a13a48d8761712d9853631dcb214ce5b0",
+      "min_glibc": "2.39"
+    },
+    {
+      "name": "flashbrowse-linux-aarch64.tar.gz",
+      "os": "linux",
+      "arch": "aarch64",
+      "format": "tar.gz",
+      "executable": "flashbrowse",
+      "size": 4238070,
+      "sha256": "f63e8218b9270b29e93b6a8ff34eed11c126c66a719a57b352141775aeb92424",
+      "binary_sha256": "3d2cb86aea97932d26292189644d649f68503015d468549cc4c8896d4a255a9e",
+      "min_glibc": "2.39"
+    },
+    {
+      "name": "flashbrowse-macos-x86_64.tar.gz",
+      "os": "macos",
+      "arch": "x86_64",
+      "format": "tar.gz",
+      "executable": "flashbrowse",
+      "size": 4291376,
+      "sha256": "0c6790cdd8dc0447a0eb42a52d89b2c41e0d8a34af346f7797bff5b08e162ec9",
+      "binary_sha256": "1d59d1926c79aa497a0f9f55cc5bf1579ada93e617641f850b43af9cc822e298",
+      "min_glibc": null
+    },
+    {
+      "name": "flashbrowse-macos-aarch64.tar.gz",
+      "os": "macos",
+      "arch": "aarch64",
+      "format": "tar.gz",
+      "executable": "flashbrowse",
+      "size": 3974591,
+      "sha256": "43934c1a367e52a72dc1e9111edf652972788cfc51977db85a8cc369db45f770",
+      "binary_sha256": "f3bf2cfe615db6f780527d0b6979a0ae2f5c7cd9935e851d40a8b903b1b6b00b",
+      "min_glibc": null
+    },
+    {
+      "name": "flashbrowse-windows-x86_64.zip",
+      "os": "windows",
+      "arch": "x86_64",
+      "format": "zip",
+      "executable": "flashbrowse.exe",
+      "size": 4902673,
+      "sha256": "0bff955e2d21571bd5d0606687c54ebb24dc6ccf2ce1c5203f025bbb1f4bb304",
+      "binary_sha256": "7e23ccb52cd13ac42fff7a4fcab461a9d429ca77668e3300a412017d1ebc4c4b",
+      "min_glibc": null
+    }
+  ]
+}
