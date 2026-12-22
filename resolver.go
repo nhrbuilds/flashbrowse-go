@@ -149,6 +149,12 @@ func (r *resolver) resolve(ctx context.Context) (string, error) {
 			}
 			return filepath.Clean(configured), nil
 		}
+		// A bare name belongs to the environment the client documents, so it
+		// is looked for on the child's PATH. exec.Command would otherwise
+		// search this process's PATH, which is not the same environment.
+		if found := r.onClientPath(configured); found != "" {
+			return found, nil
+		}
 		return configured, nil
 	}
 	cached, err := r.cachedBinary()
@@ -255,6 +261,41 @@ func (r *resolver) cachedBinary() (string, error) {
 		)}}
 	}
 	return "", nil
+}
+
+// onClientPath resolves a bare executable name against the PATH every command
+// runs with, which is the client's environment overlaid on this process's.
+//
+// A binary named on the command line is resolved by the process that spawns
+// it against its own PATH, and ClientOptions.Env is the environment the client
+// documents for every command, so a bare name has to be looked up there first.
+// The name is returned as written when it is nowhere on that PATH, so the
+// spawn error still names the executable the caller asked for.
+func (r *resolver) onClientPath(name string) string {
+	names := []string{name}
+	if r.osName == "windows" {
+		names = append(names, name+".exe", name+".bat")
+	}
+	for _, directory := range strings.Split(r.env["PATH"], string(os.PathListSeparator)) {
+		if directory == "" {
+			continue
+		}
+		if !filepath.IsAbs(directory) {
+			directory = filepath.Join(r.workDir(), directory)
+		}
+		for _, candidate := range names {
+			full := filepath.Join(directory, candidate)
+			info, err := os.Stat(full)
+			if err != nil || info.IsDir() {
+				continue
+			}
+			if r.osName != "windows" && info.Mode().Perm()&0o111 == 0 {
+				continue
+			}
+			return full
+		}
+	}
+	return ""
 }
 
 // findOnPath looks for the real executable on PATH, and refuses a JavaScript
