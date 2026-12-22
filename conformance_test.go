@@ -243,7 +243,7 @@ func TestC10AnOldGlibcIsRefusedWithBothVersions(t *testing.T) {
 	client := NewClient(&ClientOptions{
 		Env: isolatedEnv(t), Pin: pin, DownloadBaseURL: "http://127.0.0.1:1", DownloadTimeout: time.Second,
 	})
-	client.resolver.glibc = func() (string, bool) { return "2.17", true }
+	client.resolver.glibc = func() (string, glibcState) { return "2.17", glibcPresent }
 	_, err := client.EnsureBinary(t.Context())
 	var binaryErr *BinaryError
 	if !errors.As(err, &binaryErr) {

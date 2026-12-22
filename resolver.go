@@ -57,7 +57,7 @@ type resolver struct {
 	pin       *Pin
 	osName    string
 	arch      string
-	glibc     func() (string, bool)
+	glibc     func() (string, glibcState)
 	transport *http.Client
 }
 
@@ -213,10 +213,10 @@ func (r *resolver) installRoot(asset *Asset) string {
 // target refuses a platform the pin cannot serve, naming the os and the arch.
 func (r *resolver) target() error {
 	if r.osName == "linux" {
-		if _, ok := r.glibc(); !ok {
+		if _, state := r.glibc(); state == glibcAbsent {
 			failure := newBinaryError(fmt.Sprintf(
 				"the pinned release %s publishes no archive this host can run: %s/%s links against glibc, "+
-					"and this host has none. Set ClientOptions.BinaryPath or FLASHBROWSE_BIN to a compatible executable.",
+					"and this host does not use glibc. Set ClientOptions.BinaryPath or FLASHBROWSE_BIN to a compatible executable.",
 				r.pin.Tag, r.osName, r.arch,
 			))
 			failure.BinaryPath = executableName(r.osName)
@@ -384,15 +384,21 @@ func (r *resolver) checkGlibc(asset *Asset) error {
 	if asset.MinGlibc == "" {
 		return nil
 	}
-	detected, ok := r.glibc()
-	if !ok {
+	detected, state := r.glibc()
+	if state == glibcAbsent {
 		failure := newBinaryError(fmt.Sprintf(
-			"the %s archive links against glibc %s, and this host reports none. "+
+			"the %s archive links against glibc %s, and this host does not use glibc. "+
 				"Set ClientOptions.BinaryPath or FLASHBROWSE_BIN to a compatible executable.",
 			asset.Name, asset.MinGlibc,
 		))
 		failure.BinaryPath = asset.Executable
 		return failure
+	}
+	if state == glibcUnknown {
+		// Nothing could read this host's C library: an unread version is not
+		// a version that is too old, so the archive is not refused on a
+		// comparison nobody could make.
+		return nil
 	}
 	required, requiredOK := parseGlibcVersion(asset.MinGlibc)
 	actual, actualOK := parseGlibcVersion(detected)
