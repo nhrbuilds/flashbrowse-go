@@ -197,7 +197,8 @@ over one set here.
 and `RunOptions.Env` is overlaid on that for one command. Those variables belong
 to the native binary (`CHROME_PATH`, `FIREFOX_PATH`, `FLASHBROWSE_ENGINE`, and
 the rest of its documented surface); this client passes them through and reads
-none of them.
+none of them, except `PATH`, which also decides where a bare `BinaryPath` with
+no directory in it is found.
 
 The test suite reads `FLASHBROWSE_TEST_BINARY`, `FLASHBROWSE_REQUIRE_TEST_DEPS`,
 `FLASHBROWSE_TEST_HELPER`, and `FLASHBROWSE_INTEGRATION_CACHE`. They configure
@@ -327,7 +328,7 @@ This repository holds `spec/`, and the package reads it:
 
 The suite runs that list: one test per case, named after its id, with
 `TestTheContractIsFullyImplemented` failing when a case has none. Around it sit
-826 cases in eight groups, plus two runnable godoc examples, every one of which
+831 cases in nine groups, plus two runnable godoc examples, every one of which
 can fail:
 
 - the 41 conformance cases;
@@ -348,10 +349,14 @@ can fail:
   or another id, a duplicate id, a batched payload, a server request and
   notification, a connection closed mid-message, and both line limits;
 - lifecycle: repeated runs and start/close cycles, a close during a request,
-  double close, and goroutine counts that must come back.
+  double close, and goroutine counts that must come back;
+- resolution: a bare configured name found on the client's own `PATH` and not
+  on this process's, a C library read out of the library file when no `ldd` is
+  on `PATH`, and a host whose C library no probe could read, which is not the
+  same host as one without glibc.
 
-That is 828 cases: the 826 test cases above, 726 of which are subtests, and the
-two examples, which run as cases of their own. Nothing skips: 828 passed, 0
+That is 833 cases: the 831 test cases above, 726 of which are subtests, and the
+two examples, which run as cases of their own. Nothing skips: 833 passed, 0
 skipped, 0 failed on Go 1.25.0, on Go 1.25.9 and on Go 1.27.2, and the same
 under `-race` on Go 1.27.2.
 

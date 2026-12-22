@@ -9,6 +9,21 @@ and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 The native release this module drives is recorded in `pins/native.json`, and a
 change of that pin is a module change of its own.
 
+## Unreleased
+
+### Fixed
+
+- A bare `ClientOptions.BinaryPath` (a name with no directory in it) is resolved
+  on the `PATH` the child runs with, which is `ClientOptions.Env` overlaid on
+  this process's environment. `exec.Command` resolved it on this process's own
+  `PATH`, so a binary installed only in the client's environment was reported
+  missing, and a binary the client's environment does not name could be run
+  instead.
+- The Linux glibc probe reads the version out of the C library file when `ldd`
+  is not on `PATH`, and reports "could not be read" separately from "no glibc".
+  A minimal or distroless container that has glibc but no `ldd` was told it had
+  none, and install refused the archive that host can run.
+
 ## 1.13.0 - 2026-12-20
 
 The first release of the module at `github.com/nhrbuilds/flashbrowse-go`,
