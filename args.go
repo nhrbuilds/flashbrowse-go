@@ -88,6 +88,9 @@ func (o *ClientOptions) globalArgs() ([]string, error) {
 	if o.AllowFile != nil {
 		args = append(args, "--allow-file="+strconv.FormatBool(*o.AllowFile))
 	}
+	if o.AllowLinkLocal != nil {
+		args = append(args, "--allow-link-local="+strconv.FormatBool(*o.AllowLinkLocal))
+	}
 	if args, err = appendChoice(args, "--tree-format", o.TreeFormat, treeFormats); err != nil {
 		return nil, err
 	}

@@ -166,6 +166,11 @@ type ClientOptions struct {
 	// AllowFile renders --allow-file=true or =false when it is set, and
 	// nothing when it is nil.
 	AllowFile *bool
+	// AllowLinkLocal renders --allow-link-local=true or =false when it is set,
+	// and nothing when it is nil. The MCP server refuses a link-local or cloud
+	// metadata address unless this is set, because the instance metadata
+	// service answers with the instance's credentials.
+	AllowLinkLocal *bool
 	// TreeFormat is the tree's rendering: text (default) or compact.
 	TreeFormat TreeFormat
 	// Verbose asks the CLI for diagnostic logs on stderr.

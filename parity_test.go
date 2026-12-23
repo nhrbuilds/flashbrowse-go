@@ -70,6 +70,7 @@ func populatedGlobalOptions() ClientOptions {
 		StealthProfile: StealthProfileWindows,
 		NoSandbox:      Ptr(true),
 		AllowFile:      Ptr(true),
+		AllowLinkLocal: Ptr(true),
 		TreeFormat:     TreeFormatCompact,
 		Verbose:        true,
 		LogFormat:      LogFormatJSON,

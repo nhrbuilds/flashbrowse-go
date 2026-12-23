@@ -10,21 +10,22 @@ import (
 // point: a native flag a client cannot reach is a gap in the client.
 var flagOptions = map[string]func(*argFixture){
 	// global flags
-	"--engine":          func(f *argFixture) { f.client.Engine = EngineFirefox },
-	"--chrome-path":     func(f *argFixture) { f.client.ChromePath = Ptr("/opt/chrome") },
-	"--firefox-path":    func(f *argFixture) { f.client.FirefoxPath = Ptr("/opt/firefox") },
-	"--chrome-variant":  func(f *argFixture) { f.client.ChromeVariant = ChromeVariantFull },
-	"--text-only":       func(f *argFixture) { f.client.TextOnly = true },
-	"--full-render":     func(f *argFixture) { f.client.FullRender = true },
-	"--resource-policy": func(f *argFixture) { f.client.ResourcePolicy = ResourcePolicyFullRender },
-	"--stealth-profile": func(f *argFixture) { f.client.StealthProfile = StealthProfileWindows },
-	"--wss-ca-file":     func(f *argFixture) { f.client.WSSCAFile = Ptr("/tmp/ca.pem") },
-	"--wss-insecure":    func(f *argFixture) { f.client.WSSInsecure = true },
-	"--no-sandbox":      func(f *argFixture) { f.client.NoSandbox = Ptr(true) },
-	"--allow-file":      func(f *argFixture) { f.client.AllowFile = Ptr(true) },
-	"--verbose":         func(f *argFixture) { f.client.Verbose = true },
-	"--log-format":      func(f *argFixture) { f.client.LogFormat = LogFormatJSON },
-	"--tree-format":     func(f *argFixture) { f.client.TreeFormat = TreeFormatCompact },
+	"--engine":           func(f *argFixture) { f.client.Engine = EngineFirefox },
+	"--chrome-path":      func(f *argFixture) { f.client.ChromePath = Ptr("/opt/chrome") },
+	"--firefox-path":     func(f *argFixture) { f.client.FirefoxPath = Ptr("/opt/firefox") },
+	"--chrome-variant":   func(f *argFixture) { f.client.ChromeVariant = ChromeVariantFull },
+	"--text-only":        func(f *argFixture) { f.client.TextOnly = true },
+	"--full-render":      func(f *argFixture) { f.client.FullRender = true },
+	"--resource-policy":  func(f *argFixture) { f.client.ResourcePolicy = ResourcePolicyFullRender },
+	"--stealth-profile":  func(f *argFixture) { f.client.StealthProfile = StealthProfileWindows },
+	"--wss-ca-file":      func(f *argFixture) { f.client.WSSCAFile = Ptr("/tmp/ca.pem") },
+	"--wss-insecure":     func(f *argFixture) { f.client.WSSInsecure = true },
+	"--no-sandbox":       func(f *argFixture) { f.client.NoSandbox = Ptr(true) },
+	"--allow-file":       func(f *argFixture) { f.client.AllowFile = Ptr(true) },
+	"--allow-link-local": func(f *argFixture) { f.client.AllowLinkLocal = Ptr(true) },
+	"--verbose":          func(f *argFixture) { f.client.Verbose = true },
+	"--log-format":       func(f *argFixture) { f.client.LogFormat = LogFormatJSON },
+	"--tree-format":      func(f *argFixture) { f.client.TreeFormat = TreeFormatCompact },
 
 	// flags of one command, or of the commands that share them
 	"--session-id": func(f *argFixture) {
@@ -230,6 +231,7 @@ func TestFlagValuesAreTheOnesSet(t *testing.T) {
 		{"page", "act", func(f *argFixture) { f.act.Page = Ptr(12) }, "--page", "12"},
 		{"no sandbox false", "open", func(f *argFixture) { f.client.NoSandbox = Ptr(false) }, "--no-sandbox", "false"},
 		{"allow file true", "open", func(f *argFixture) { f.client.AllowFile = Ptr(true) }, "--allow-file", "true"},
+		{"allow link local false", "mcp", func(f *argFixture) { f.client.AllowLinkLocal = Ptr(false) }, "--allow-link-local", "false"},
 	}
 	for _, oneCase := range cases {
 		t.Run(oneCase.name, func(t *testing.T) {
