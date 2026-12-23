@@ -66,8 +66,6 @@ func populatedGlobalOptions() ClientOptions {
 		ChromeVariant:  ChromeVariantFull,
 		WSSCAFile:      Ptr("/tmp/ca.pem"),
 		WSSInsecure:    true,
-		TextOnly:       true,
-		FullRender:     true,
 		ResourcePolicy: ResourcePolicyFullRender,
 		StealthProfile: StealthProfileWindows,
 		NoSandbox:      Ptr(true),
@@ -93,6 +91,17 @@ func renderedFlags(t *testing.T) (map[string]bool, map[string]map[string]bool) {
 	options := populatedGlobalOptions()
 	global, err := options.globalArgs()
 	requireNoError(t, err, "render the global flags")
+	globalFlags := flagNames(global)
+	// --text-only and --full-render cannot sit in one argv: the client refuses
+	// the pair, as the native parser does. Each is rendered on its own, so both
+	// are still proven reachable.
+	for _, only := range []ClientOptions{{TextOnly: true}, {FullRender: true}} {
+		rendered, err := only.globalArgs()
+		requireNoError(t, err, "render one resource policy flag alone")
+		for name := range flagNames(rendered) {
+			globalFlags[name] = true
+		}
+	}
 
 	tree := renderedTreeOptions()
 	perCommand := map[string]map[string]bool{}
@@ -124,7 +133,7 @@ func renderedFlags(t *testing.T) (map[string]bool, map[string]map[string]bool) {
 		CDPURL: Ptr("ws://127.0.0.1:9222"), BidiURL: Ptr("ws://127.0.0.1:9223"),
 		UserDataDir: Ptr("/tmp/profile"), StorageStateRoot: Ptr("/tmp/state"), FileRoot: Ptr("/tmp/files"),
 	}))
-	return flagNames(global), perCommand
+	return globalFlags, perCommand
 }
 
 // missingTypedFlags lists spec flags no typed option renders, as
