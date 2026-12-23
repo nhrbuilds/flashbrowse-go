@@ -27,7 +27,7 @@ The command line that forwards to the native CLI is
 
 ```bash
 go install github.com/nhrbuilds/flashbrowse-go/cmd/flashbrowse-go@latest
-flashbrowse-go --version          # flashbrowse 1.13.0
+flashbrowse-go --version          # flashbrowse 1.14.0
 flashbrowse-go open example.com   # the action tree, as the native binary writes it
 ```
 
@@ -110,7 +110,7 @@ Every typed method returns standard output exactly as the binary wrote it,
 without trimming or parsing. `Run` forwards any other command:
 
 ```go
-fmt.Print(must(client.Run(ctx, []string{"--version"}, nil)))   // "flashbrowse 1.13.0\n"
+fmt.Print(must(client.Run(ctx, []string{"--version"}, nil)))   // "flashbrowse 1.14.0\n"
 report := must(client.Doctor(ctx, &flashbrowse.DoctorOptions{JSON: true}))
 ```
 
@@ -228,9 +228,9 @@ Everything that can be left unset is a pointer, so "unset" and "set to the empty
 string" stay different: `Ptr` builds one. `ClientOptions` carries the global
 flags (`Engine`, `ChromePath`, `FirefoxPath`, `ChromeVariant`, `TextOnly`,
 `FullRender`, `ResourcePolicy`, `StealthProfile`, `WSSCAFile`, `WSSInsecure`,
-`NoSandbox`, `AllowFile`, `TreeFormat`, `Verbose`, `LogFormat`) plus
-`BinaryPath`, `CacheDir`, `DownloadBaseURL`, `DownloadTimeout`, `Cwd`, `Env`,
-and `Pin`.
+`NoSandbox`, `AllowFile`, `AllowLinkLocal`, `TreeFormat`, `Verbose`, `LogFormat`)
+plus `BinaryPath`, `CacheDir`, `DownloadBaseURL`, `DownloadTimeout`, `Cwd`,
+`Env`, and `Pin`.
 
 ## API reference
 
@@ -290,8 +290,8 @@ accept is passed through untouched, and not managed.
 
 ## The pin and the release model
 
-This module is versioned with the native release it pins: the tag `v1.13.0`
-holds a package that drives native flashbrowse v1.13.0, and a new native release
+This module is versioned with the native release it pins: the tag `v1.14.0`
+holds a package that drives native flashbrowse v1.14.0, and a new native release
 is a new module version.
 
 The pin is written, never typed. `tools/sync_pins.py --tag vX.Y.Z` reads the
@@ -328,7 +328,7 @@ This repository holds `spec/`, and the package reads it:
 
 The suite runs that list: one test per case, named after its id, with
 `TestTheContractIsFullyImplemented` failing when a case has none. Around it sit
-843 cases in nine groups, plus two runnable godoc examples, every one of which
+874 cases in nine groups, plus two runnable godoc examples, every one of which
 can fail:
 
 - the 41 conformance cases;
@@ -357,8 +357,8 @@ can fail:
   on `PATH`, and a host whose C library no probe could read, which is not the
   same host as one without glibc.
 
-That is 845 cases: the 843 test cases above, 726 of which are subtests, and the
-two examples, which run as cases of their own. Nothing skips: 845 passed, 0
+That is 876 cases: the 874 test cases above, 757 of which are subtests, and the
+two examples, which run as cases of their own. Nothing skips: 876 passed, 0
 skipped, 0 failed on Go 1.25.0, on Go 1.25.9 and on Go 1.27.2, and the same
 under `-race` on Go 1.27.2.
 

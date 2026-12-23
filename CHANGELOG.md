@@ -9,7 +9,23 @@ and the versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 The native release this module drives is recorded in `pins/native.json`, and a
 change of that pin is a module change of its own.
 
-## Unreleased
+## 1.14.0 - 2026-12-23
+
+Pins native flashbrowse v1.14.0. The module version and the native version are
+the same number, so this release is the tag rather than a field in the tree.
+
+This release carries the review fixes that were sitting on the branch, which the
+`Fixed` and `Fixed (second pass)` sections below list in full.
+
+### Added
+
+- `ClientOptions.AllowLinkLocal`, which renders `--allow-link-local=true` or
+  `=false` and nothing when it is nil. The native release refuses a link-local
+  or cloud metadata address from the MCP server unless this is set: the instance
+  metadata service answers on a link-local address with the instance's
+  credentials, so an agent reading a hostile page cannot be pointed at it.
+- The generated surface (`spec/cli-flags.json` and its Markdown) now names 18
+  global flags, regenerated from the 1.14.0 binary.
 
 ### Fixed
 
