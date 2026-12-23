@@ -52,18 +52,28 @@ func (p *ChildProcess) Pid() int { return p.Cmd.Process.Pid }
 // Wait waits for the child to exit.
 func (p *ChildProcess) Wait() error { return p.Cmd.Wait() }
 
-// Signal sends a signal to the child.
+// Signal sends a signal to the child, and to its descendants before it.
+//
+// A caller that owns the child's streams owns its whole tree: the MCP server a
+// caller starts runs the browser, and a stopped server that leaves the browser
+// behind is the failure this is for.
 func (p *ChildProcess) Signal(signal os.Signal) error {
 	if p.Cmd.Process == nil {
 		return nil
 	}
+	for _, descendant := range descendantsOf(p.Cmd.Process.Pid) {
+		signalProcess(descendant, signal == os.Kill)
+	}
 	return p.Cmd.Process.Signal(signal)
 }
 
-// Kill ends the child immediately.
+// Kill ends the child immediately, and its descendants with it.
 func (p *ChildProcess) Kill() error {
 	if p.Cmd.Process == nil {
 		return nil
+	}
+	for _, descendant := range descendantsOf(p.Cmd.Process.Pid) {
+		signalProcess(descendant, true)
 	}
 	return p.Cmd.Process.Kill()
 }
@@ -156,13 +166,13 @@ func (c *Client) run(ctx context.Context, args []string, settings RunOptions) (s
 	if limit == 0 {
 		limit = DefaultMaxOutputBytes
 	}
-	executable, err := c.resolver.resolve(ctx)
-	if err != nil {
-		return "", err
-	}
 	cwd := settings.Cwd
 	if cwd == "" {
 		cwd = c.options.Cwd
+	}
+	executable, err := c.resolver.resolve(ctx, cwd)
+	if err != nil {
+		return "", err
 	}
 
 	stdoutRead, stdoutWrite, err := os.Pipe()
@@ -195,6 +205,7 @@ func (c *Client) run(ctx context.Context, args []string, settings RunOptions) (s
 
 	output := &bytes.Buffer{}
 	errTail := newTail(stderrExcerptBytes)
+	stopped := &stoppedProcesses{}
 	overflow := make(chan struct{}, 1)
 	var readers sync.WaitGroup
 	readers.Add(2)
@@ -205,7 +216,7 @@ func (c *Client) run(ctx context.Context, args []string, settings RunOptions) (s
 			case overflow <- struct{}{}:
 			default:
 			}
-			terminate(command, false)
+			terminate(command, false, stopped)
 		})
 	}()
 	go func() {
@@ -233,26 +244,31 @@ waiting:
 			break waiting
 		case <-overflow:
 			overflowed = true
-			terminate(command, false)
+			terminate(command, false, stopped)
 			select {
 			case waitErr = <-waitCh:
 			case <-time.After(killGrace):
-				terminate(command, true)
+				terminate(command, true, stopped)
 				waitErr = <-waitCh
 			}
 			break waiting
 		case <-timerCh:
 			timedOut = true
-			terminate(command, false)
+			terminate(command, false, stopped)
 			select {
 			case waitErr = <-waitCh:
 			case <-time.After(killGrace):
-				terminate(command, true)
+				terminate(command, true, stopped)
 				waitErr = <-waitCh
 			}
 			break waiting
 		}
 	}
+
+	// A descendant that ignored SIGTERM outlives the child, and the child
+	// exiting is what put it beyond the loop's reach: the recorded pids are
+	// killed once the grace has passed.
+	stopped.escalateOnClock(killGrace)
 
 	// The readers end on their own: the child is gone and the parent's write
 	// ends are closed. Closing the read ends before they finish would drop
@@ -351,12 +367,21 @@ func drain(reader io.Reader, limit int, sink io.Writer, overflow func()) {
 	}
 }
 
-// terminate stops a child, and its descendants on Windows where a process
-// group is not available.
-func terminate(command *exec.Cmd, force bool) {
+// terminate stops a child, and its descendants before it.
+//
+// The descendants are signalled first because the flashbrowse CLI exists to
+// keep a browser alive, and a child that answers SIGTERM by exiting reparents
+// its own children: anything named after it is gone is named too late. The
+// list is recorded in stopped when the first signal is sent, so the escalation
+// can still reach a descendant that ignored SIGTERM once the child has exited.
+func terminate(command *exec.Cmd, force bool, stopped *stoppedProcesses) {
 	if command.Process == nil {
 		return
 	}
+	if !force {
+		stopped.record(command.Process.Pid)
+	}
+	stopped.signal(force)
 	if force {
 		_ = command.Process.Kill()
 		return
@@ -404,13 +429,13 @@ func (c *Client) Spawn(ctx context.Context, args []string, options *SpawnOptions
 	if err != nil {
 		return nil, err
 	}
-	executable, err := c.resolver.resolve(ctx)
-	if err != nil {
-		return nil, err
-	}
 	cwd := settings.Cwd
 	if cwd == "" {
 		cwd = c.options.Cwd
+	}
+	executable, err := c.resolver.resolve(ctx, cwd)
+	if err != nil {
+		return nil, err
 	}
 	command := exec.CommandContext(ctx, executable, argv...)
 	command.Dir = cwd

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"os/exec"
 	"os/signal"
 	"strings"
 	"syscall"
@@ -132,10 +133,44 @@ func runFakeCLI() int {
 		_ = os.Stdout.Sync()
 		time.Sleep(60 * time.Second)
 		return 0
+	case "grandchild":
+		// A long lived process below this one, which the client has to end
+		// along with its own child.
+		return runWithGrandchild(false)
+	case "stubborn-grandchild":
+		// The same, with a grandchild that ignores SIGTERM, below a child that
+		// answers it by exiting.
+		return runWithGrandchild(true)
 	default:
 		fmt.Fprintf(os.Stderr, "unknown FAKE_MODE %s\n", mode)
 		return 64
 	}
+}
+
+// runWithGrandchild starts a long lived process below this one, records its
+// pid, and then waits to be signalled.
+func runWithGrandchild(stubborn bool) int {
+	command := exec.Command("sleep", "300")
+	if stubborn {
+		// The shell ignores SIGTERM and its own sleep inherits the ignore, so
+		// only SIGKILL ends this one.
+		command = exec.Command("sh", "-c", "trap '' TERM; sleep 300")
+	}
+	if err := command.Start(); err != nil {
+		fmt.Fprintf(os.Stderr, "could not start a grandchild: %v\n", err)
+		return 1
+	}
+	if marker := os.Getenv("FAKE_MARKER"); marker != "" {
+		file, err := os.OpenFile(marker, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o644)
+		if err == nil {
+			_, _ = fmt.Fprintf(file, "%d\n", command.Process.Pid)
+			_ = file.Close()
+		}
+	}
+	fmt.Print("started\n")
+	_ = os.Stdout.Sync()
+	time.Sleep(60 * time.Second)
+	return 0
 }
 
 // recordInvocation appends one line per invocation to the recorder file, so a
