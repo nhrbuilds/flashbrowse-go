@@ -40,7 +40,7 @@ type Pin struct {
 	Schema int `json:"schema"`
 	// Repository is the GitHub repository that publishes the release.
 	Repository string `json:"repository"`
-	// Tag is the release tag, such as "v1.13.0".
+	// Tag is the release tag, such as "v1.14.0".
 	Tag string `json:"tag"`
 	// Version is the release's version without the tag's "v".
 	Version string `json:"version"`

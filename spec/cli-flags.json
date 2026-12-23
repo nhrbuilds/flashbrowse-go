@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "tools/generate_spec.py",
   "source": "the flashbrowse binary's own --help output",
-  "version": "flashbrowse 1.13.0",
+  "version": "flashbrowse 1.14.0",
   "global": {
     "about": "Browser controller and MCP server for LLM agents, over Chrome DevTools Protocol or Firefox WebDriver BiDi",
     "usage": "flashbrowse [OPTIONS] <COMMAND>",
@@ -155,6 +155,20 @@
         "default": null,
         "env": null,
         "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+      },
+      {
+        "name": "--allow-link-local",
+        "short": null,
+        "value": "allow_link_local",
+        "optional_value": true,
+        "variadic_value": false,
+        "possible_values": [
+          "true",
+          "false"
+        ],
+        "default": null,
+        "env": null,
+        "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
       },
       {
         "name": "--verbose",
@@ -427,6 +441,20 @@
           "default": null,
           "env": null,
           "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
         },
         {
           "name": "--verbose",
@@ -773,6 +801,20 @@
           "help": "Write the tree to this file and print one summary line, instead of writing the whole tree to stdout"
         },
         {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
+        },
+        {
           "name": "--verbose",
           "short": "v",
           "value": null,
@@ -1072,6 +1114,20 @@
           "default": null,
           "env": null,
           "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
         },
         {
           "name": "--verbose",
@@ -1424,6 +1480,20 @@
           "help": "Write the payload to this file instead of stdout"
         },
         {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
+        },
+        {
           "name": "--verbose",
           "short": "v",
           "value": null,
@@ -1645,6 +1715,20 @@
           "default": null,
           "env": null,
           "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
         },
         {
           "name": "--verbose",
@@ -1877,6 +1961,20 @@
           "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
         },
         {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
+        },
+        {
           "name": "--verbose",
           "short": "v",
           "value": null,
@@ -2091,6 +2189,20 @@
           "default": null,
           "env": null,
           "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
         },
         {
           "name": "--verbose",
@@ -2320,6 +2432,20 @@
           "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
         },
         {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
+        },
+        {
           "name": "--verbose",
           "short": "v",
           "value": null,
@@ -2536,6 +2662,20 @@
           "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
         },
         {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
+        },
+        {
           "name": "--verbose",
           "short": "v",
           "value": null,
@@ -2750,6 +2890,20 @@
           "default": null,
           "env": null,
           "help": "Open a `file://` URL. Local files are closed by default on every surface, because a `file://` URL is a way to read the machine the browser runs on. This flag is the explicit opt-in, and it is the same switch for the CLI and for the MCP server. Env `FLASHBROWSE_ALLOW_FILE=1` does the same."
+        },
+        {
+          "name": "--allow-link-local",
+          "short": null,
+          "value": "allow_link_local",
+          "optional_value": true,
+          "variadic_value": false,
+          "possible_values": [
+            "true",
+            "false"
+          ],
+          "default": null,
+          "env": null,
+          "help": "Open a link-local or cloud metadata address from the MCP server. The instance metadata service answers on a link-local address, and its answer is the instance's credentials, so it is closed by default: an agent that reads a hostile page can be told to open it. This flag is the explicit opt-in, and it is the same switch the library reads. Env `FLASHBROWSE_ALLOW_LINK_LOCAL=1` does the same."
         },
         {
           "name": "--verbose",

@@ -1,6 +1,6 @@
 # CLI surface
 
-Generated from `flashbrowse 1.13.0` by `tools/generate_spec.py`. Do not edit by hand.
+Generated from `flashbrowse 1.14.0` by `tools/generate_spec.py`. Do not edit by hand.
 
 Every client's typed API covers these flags; `tools/generate_spec.py --check` fails when the binary and this file disagree.
 
@@ -20,6 +20,7 @@ Every client's typed API covers these flags; `tools/generate_spec.py --check` fa
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -51,6 +52,7 @@ Start the Model Context Protocol stdio server for AI agents
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -92,6 +94,7 @@ Open a URL and display the token-compressed action tree
 | `--page` | page |  |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
 | `--out` | out |  |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -128,6 +131,7 @@ Execute a direct action against a persistent tab session
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -169,6 +173,7 @@ Extract Markdown, the compressed AXTree, or the raw CDP AX tree
 | `--page` | page |  |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
 | `--out` | out |  |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -199,6 +204,7 @@ Run token and latency benchmarks against targets
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -226,6 +232,7 @@ Download managed Chrome-for-Testing (no manual install needed)
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -252,6 +259,7 @@ Diagnose the environment (Chrome, cache, disk, memory, sessions)
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -279,6 +287,7 @@ Show aggregated metrics (latency, tokens, error rate)
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -305,6 +314,7 @@ Update flashbrowse to the latest release (respects FLASHBROWSE_UPDATE_CHANNEL)
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
@@ -331,6 +341,7 @@ Stop a persistent `--session-id` browser
 | `--wss-insecure` |  |  |  |  |
 | `--no-sandbox` | [no_sandbox] | `true`, `false` |  |  |
 | `--allow-file` | [allow_file] | `true`, `false` |  |  |
+| `--allow-link-local` | [allow_link_local] | `true`, `false` |  |  |
 | `--verbose` |  |  |  |  |
 | `--log-format` | log_format | `text`, `json` | `text` |  |
 | `--tree-format` | tree_format | `text`, `compact` | `text` | `FLASHBROWSE_TREE_FORMAT` |
