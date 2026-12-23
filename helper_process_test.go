@@ -226,6 +226,12 @@ func runFakeMCP() int {
 			continue
 		}
 		handleFakeMCP(message)
+		if os.Getenv("FAKE_MCP_MODE") == "stops-reading" && message["method"] == "notifications/initialized" {
+			// Never reads again, so the pipe fills and a writer with no
+			// deadline parks for as long as this process lives.
+			time.Sleep(30 * time.Second)
+			return 0
+		}
 	}
 	return 0
 }

@@ -65,13 +65,13 @@ func (c *Client) StartMCPClient(
 	if err != nil {
 		return nil, err
 	}
-	executable, err := c.resolver.resolve(ctx)
-	if err != nil {
-		return nil, err
-	}
 	cwd := settings.Cwd
 	if cwd == "" {
 		cwd = c.options.Cwd
+	}
+	executable, err := c.resolver.resolve(ctx, cwd)
+	if err != nil {
+		return nil, err
 	}
 	env := c.resolver.childEnv(settings.Env)
 
@@ -350,13 +350,23 @@ func mapMCPError(err error, method string, connection *stdioConn, stderr *tail, 
 		return failure
 	}
 
-	if connection != nil {
+	// A line-limit refusal carries its own side of the wire, so it is reported
+	// from the error itself rather than guessed from the response cap.
+	var tooLongRefusal *lineTooLongError
+	if errors.As(err, &tooLongRefusal) {
+		failure.Message = tooLongRefusal.Error()
+		return failure
+	}
+
+	if connection != nil && closed {
+		// Only a connection that ended can report the write that ended it: an
+		// older refusal that the connection survived is not this failure.
 		if writeErr := connection.lastWriteError(); writeErr != nil {
 			failure.Message = writeErr.Error()
 			return failure
 		}
 		var tooLong *lineTooLongError
-		if readErr := connection.lastReadError(); readErr != nil && !errors.Is(readErr, io.EOF) && closed {
+		if readErr := connection.lastReadError(); readErr != nil && !errors.Is(readErr, io.EOF) {
 			if errors.As(readErr, &tooLong) {
 				failure.Message = tooLong.Error()
 				return failure

@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/exec"
 	"sync"
-	"syscall"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/jsonrpc"
@@ -131,35 +130,69 @@ type stdioConn struct {
 // Read returns the next message the server sent, and fails with the reason the
 // connection ended.
 func (c *stdioConn) Read(ctx context.Context) (jsonrpc.Message, error) {
+	// A message the reader already handed over is taken first, without asking
+	// about the end of the stream. Once the reader has finished, both channels
+	// are ready at the same time, and a select between them picks at random:
+	// that is how a final answer used to be reported as a closed connection.
 	select {
 	case message := <-c.incoming:
 		return message, nil
-	case <-c.finished:
-		c.readMu.Lock()
-		err := c.readErr
-		c.readMu.Unlock()
-		if err == nil {
+	default:
+	}
+	for {
+		select {
+		case message := <-c.incoming:
+			return message, nil
+		case <-c.finished:
+			// The reader sends before it closes finished, so whatever it
+			// handed over is here and is delivered before the end is
+			// reported.
+			select {
+			case message := <-c.incoming:
+				return message, nil
+			default:
+			}
+			c.readMu.Lock()
+			err := c.readErr
+			c.readMu.Unlock()
+			if err == nil {
+				return nil, io.EOF
+			}
+			return nil, err
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-c.closed:
+			select {
+			case message := <-c.incoming:
+				return message, nil
+			default:
+			}
 			return nil, io.EOF
 		}
-		return nil, err
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	case <-c.closed:
-		return nil, io.EOF
 	}
 }
 
 // Write sends one message, refusing one past the line limit.
-func (c *stdioConn) Write(_ context.Context, message jsonrpc.Message) error {
+func (c *stdioConn) Write(ctx context.Context, message jsonrpc.Message) error {
 	encoded, err := jsonrpc.EncodeMessage(message)
 	if err != nil {
 		return err
+	}
+	if deadline, ok := ctx.Deadline(); ok {
+		// A pipe takes a write deadline, so a server that stops reading turns
+		// into a reported failure instead of a client parked for as long as
+		// the server lives.
+		_ = c.stdin.SetWriteDeadline(deadline)
+		defer func() { _ = c.stdin.SetWriteDeadline(time.Time{}) }()
 	}
 	return c.writeRaw(encoded)
 }
 
 // writeRaw writes one already-encoded JSON-RPC message.
 func (c *stdioConn) writeRaw(payload []byte) error {
+	c.writeErrMu.Lock()
+	c.writeErr = nil
+	c.writeErrMu.Unlock()
 	if c.writeLimit > 0 && len(payload)+1 > c.writeLimit {
 		tooLong := &lineTooLongError{limit: c.writeLimit, outgoing: true}
 		c.writeErrMu.Lock()
@@ -202,18 +235,17 @@ func (c *stdioConn) Close() error {
 	c.closeOnce.Do(func() {
 		close(c.closed)
 		_ = c.stdin.Close()
+		stopped := &stoppedProcesses{}
 		select {
 		case <-c.waitDone:
 		case <-time.After(c.shutdownTimeout):
-			if c.command.Process != nil {
-				_ = c.command.Process.Signal(syscall.SIGTERM)
-			}
+			// The server runs the browser, so the whole tree is stopped, and
+			// the child is signalled after its own children.
+			terminate(c.command, false, stopped)
 			select {
 			case <-c.waitDone:
 			case <-time.After(2 * time.Second):
-				if c.command.Process != nil {
-					_ = c.command.Process.Kill()
-				}
+				terminate(c.command, true, stopped)
 				<-c.waitDone
 			}
 		}
