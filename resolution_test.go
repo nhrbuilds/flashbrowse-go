@@ -113,3 +113,59 @@ func TestTheGlibcProbeReadsTheLibraryWithNoLddOnPath(t *testing.T) {
 		t.Fatalf("detected = %q with no ldd on PATH, want %q", detected, version)
 	}
 }
+
+// TestContradictoryResourcePoliciesAreRefusedBeforeAnySpawn is the parity case
+// with the PHP client: the native parser refuses --text-only with --full-render,
+// and so does this client, before a child exists to answer with exit 2.
+func TestContradictoryResourcePoliciesAreRefusedBeforeAnySpawn(t *testing.T) {
+	record := recorderPath(t)
+	options := fakeCLIOptions(t, isolatedEnv(t), record)
+	options.TextOnly = true
+	options.FullRender = true
+	client := NewClient(&options)
+
+	for _, call := range []struct {
+		name string
+		run  func() error
+	}{
+		{"Run", func() error {
+			_, err := client.Run(t.Context(), []string{"doctor"}, nil)
+			return err
+		}},
+		{"Spawn", func() error {
+			_, err := client.Spawn(t.Context(), []string{"doctor"}, nil)
+			return err
+		}},
+	} {
+		err := call.run()
+		if err == nil {
+			t.Fatalf("%s turned two contradictory resource policies into a command", call.name)
+		}
+		if !strings.Contains(err.Error(), "TextOnly") || !strings.Contains(err.Error(), "FullRender") {
+			t.Fatalf("%s refusal does not name both settings: %v", call.name, err)
+		}
+	}
+	if started := invocations(t, record); len(started) != 0 {
+		t.Fatalf("%d child process(es) were started for a refused option pair", len(started))
+	}
+}
+
+// TestEitherResourcePolicyAloneStillRuns is the positive control for the pair:
+// one of the two flags is an ordinary option and still reaches argv.
+func TestEitherResourcePolicyAloneStillRuns(t *testing.T) {
+	record := recorderPath(t)
+	options := fakeCLIOptions(t, isolatedEnv(t), record)
+	options.TextOnly = true
+	client := NewClient(&options)
+
+	_, err := client.Run(t.Context(), []string{"doctor"}, nil)
+	requireNoError(t, err, "run with text-only alone")
+	started := invocations(t, record)
+	if len(started) != 1 {
+		t.Fatalf("%d children were started, want 1", len(started))
+	}
+	joined := strings.Join(started[0].Argv, " ")
+	if !strings.Contains(joined, "--text-only") {
+		t.Fatalf("argv does not carry --text-only: %s", joined)
+	}
+}

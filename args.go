@@ -1,6 +1,7 @@
 package flashbrowse
 
 import (
+	"fmt"
 	"strconv"
 )
 
@@ -46,6 +47,13 @@ func appendChoice[T ~string](args []string, flag string, value T, allowed []stri
 
 // globalArgs renders the flags that go before the command word.
 func (o *ClientOptions) globalArgs() ([]string, error) {
+	if o.TextOnly && o.FullRender {
+		// The native parser refuses the pair rather than picking one, so this
+		// is refused here too, before a child exists to answer with exit 2.
+		return nil, fmt.Errorf(
+			"the TextOnly and FullRender settings cannot both be set; drop one, or choose the policy with ResourcePolicy",
+		)
+	}
 	args := make([]string, 0, 16)
 	var err error
 	if args, err = appendChoice(args, "--engine", o.Engine, engines); err != nil {

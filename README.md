@@ -328,7 +328,7 @@ This repository holds `spec/`, and the package reads it:
 
 The suite runs that list: one test per case, named after its id, with
 `TestTheContractIsFullyImplemented` failing when a case has none. Around it sit
-841 cases in nine groups, plus two runnable godoc examples, every one of which
+843 cases in nine groups, plus two runnable godoc examples, every one of which
 can fail:
 
 - the 41 conformance cases;
@@ -357,8 +357,8 @@ can fail:
   on `PATH`, and a host whose C library no probe could read, which is not the
   same host as one without glibc.
 
-That is 843 cases: the 841 test cases above, 726 of which are subtests, and the
-two examples, which run as cases of their own. Nothing skips: 843 passed, 0
+That is 845 cases: the 843 test cases above, 726 of which are subtests, and the
+two examples, which run as cases of their own. Nothing skips: 845 passed, 0
 skipped, 0 failed on Go 1.25.0, on Go 1.25.9 and on Go 1.27.2, and the same
 under `-race` on Go 1.27.2.
 

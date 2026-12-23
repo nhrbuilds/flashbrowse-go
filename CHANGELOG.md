@@ -48,6 +48,9 @@ change of that pin is a module change of its own.
 - The two spec cases require the native binary the pin names: a different
   `flashbrowse` on `PATH` now skips with the pin's version in the message instead
   of failing the surface as if the spec had drifted.
+- `TextOnly` and `FullRender` together are refused before any spawn, as the
+  native parser refuses them, instead of becoming an argv the binary rejects with
+  exit 2.
 - The version announced to the MCP server is read from the pin.
 
 ## 1.13.0 - 2026-12-20
