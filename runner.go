@@ -162,6 +162,9 @@ func (c *Client) run(ctx context.Context, args []string, settings RunOptions) (s
 	if settings.MaxOutputBytes < 0 {
 		return "", fmt.Errorf("MaxOutputBytes must not be negative")
 	}
+	if settings.Timeout < 0 {
+		return "", fmt.Errorf("Timeout must not be negative")
+	}
 	limit := settings.MaxOutputBytes
 	if limit == 0 {
 		limit = DefaultMaxOutputBytes

@@ -141,11 +141,21 @@ func (r *resolver) configuredPath() string {
 
 // resolve returns the executable to run, verifying a managed copy first and
 // installing the pinned archive when nothing is installed.
-func (r *resolver) resolve(ctx context.Context) (string, error) {
+// baseDir is the directory a relative path is resolved against for one call:
+// the directory the command runs in when the caller named one, and the client's
+// own otherwise.
+func (r *resolver) baseDir(baseDir string) string {
+	if baseDir != "" {
+		return baseDir
+	}
+	return r.workDir()
+}
+
+func (r *resolver) resolve(ctx context.Context, baseDir string) (string, error) {
 	if configured := r.configuredPath(); configured != "" {
 		if strings.ContainsRune(configured, os.PathSeparator) || filepath.IsAbs(configured) {
 			if !filepath.IsAbs(configured) {
-				configured = filepath.Join(r.workDir(), configured)
+				configured = filepath.Join(r.baseDir(baseDir), configured)
 			}
 			return filepath.Clean(configured), nil
 		}

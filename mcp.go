@@ -59,7 +59,15 @@ func (c *Client) StartMCPClient(
 	if clientOptions != nil {
 		clientSettings = *clientOptions
 	}
+	if err := clientSettings.validate(); err != nil {
+		return nil, err
+	}
 	clientSettings = clientSettings.withDefaults()
+	if clientOptions == nil || clientOptions.ClientVersion == "" {
+		// The version announced to the server is the release this client
+		// drives, read from the pin rather than repeated as a constant.
+		clientSettings.ClientVersion = c.resolver.pin.Version
+	}
 
 	argv, err := c.argv(mcpArgs(&settings))
 	if err != nil {

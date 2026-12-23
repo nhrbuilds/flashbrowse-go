@@ -48,7 +48,7 @@ func (c *Client) Pin() *Pin { return c.resolver.pin }
 // ResolveBinary returns the executable a command would run, installing the
 // pinned archive when nothing is installed.
 func (c *Client) ResolveBinary(ctx context.Context) (string, error) {
-	return c.resolver.resolve(ctx)
+	return c.resolver.resolve(ctx, "")
 }
 
 // EnsureBinary downloads, verifies, and installs the pinned native release for

@@ -360,25 +360,50 @@ const (
 	DefaultMaxLineBytes      = 1 << 20
 	DefaultMaxResponseLine   = 64 << 20
 	defaultClientName        = "flashbrowse-go"
-	defaultClientVersion     = "1.13.0"
 	// preferredProtocolVersion is the revision the pinned server negotiates.
 	preferredProtocolVersion = "2025-06-18"
 )
 
+// validate refuses a negative setting, which withDefaults would otherwise
+// replace with a default and hide: an unset value is 0, and a request that
+// names minus one second is a caller that meant something else.
+func (o MCPClientOptions) validate() error {
+	negatives := []struct {
+		name  string
+		value time.Duration
+	}{
+		{"RequestTimeout", o.RequestTimeout},
+		{"InitializeTimeout", o.InitializeTimeout},
+		{"ShutdownTimeout", o.ShutdownTimeout},
+	}
+	for _, setting := range negatives {
+		if setting.value < 0 {
+			return fmt.Errorf("%s must not be negative", setting.name)
+		}
+	}
+	if o.MaxLineBytes < 0 {
+		return fmt.Errorf("MaxLineBytes must not be negative")
+	}
+	if o.MaxResponseLineBytes < 0 {
+		return fmt.Errorf("MaxResponseLineBytes must not be negative")
+	}
+	return nil
+}
+
 func (o MCPClientOptions) withDefaults() MCPClientOptions {
-	if o.RequestTimeout <= 0 {
+	if o.RequestTimeout == 0 {
 		o.RequestTimeout = DefaultRequestTimeout
 	}
-	if o.InitializeTimeout <= 0 {
+	if o.InitializeTimeout == 0 {
 		o.InitializeTimeout = DefaultInitializeTimeout
 	}
-	if o.ShutdownTimeout <= 0 {
+	if o.ShutdownTimeout == 0 {
 		o.ShutdownTimeout = DefaultShutdownTimeout
 	}
-	if o.MaxLineBytes <= 0 {
+	if o.MaxLineBytes == 0 {
 		o.MaxLineBytes = DefaultMaxLineBytes
 	}
-	if o.MaxResponseLineBytes <= 0 {
+	if o.MaxResponseLineBytes == 0 {
 		o.MaxResponseLineBytes = DefaultMaxResponseLine
 	}
 	if o.MaxResponseLineBytes < o.MaxLineBytes {
@@ -386,9 +411,6 @@ func (o MCPClientOptions) withDefaults() MCPClientOptions {
 	}
 	if o.ClientName == "" {
 		o.ClientName = defaultClientName
-	}
-	if o.ClientVersion == "" {
-		o.ClientVersion = defaultClientVersion
 	}
 	if o.ProtocolVersion == "" {
 		o.ProtocolVersion = preferredProtocolVersion
