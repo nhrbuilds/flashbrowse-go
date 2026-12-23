@@ -282,16 +282,32 @@ func loopbackPort(t *testing.T, server *httptest.Server) string {
 // FLASHBROWSE_REQUIRE_TEST_DEPS asks for one.
 func requireBinary(t *testing.T) string {
 	t.Helper()
+	pin, err := LoadPin()
+	if err != nil {
+		t.Fatalf("could not read the pin: %v", err)
+	}
+	want := "flashbrowse " + pin.Version
 	if candidate := os.Getenv("FLASHBROWSE_TEST_BINARY"); candidate != "" {
 		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
 			return candidate
 		}
 	}
 	if found, err := exec.LookPath(executableName(hostOS)); err == nil {
-		return found
+		// Whatever is on PATH has to be the release this package pins: an
+		// older native binary would fail these cases for the wrong reason, and
+		// the pin is what the specs are supposed to describe.
+		if reported, err := exec.Command(found, "--version").Output(); err == nil {
+			if strings.TrimSpace(string(reported)) == want {
+				return found
+			}
+		}
+		if os.Getenv("FLASHBROWSE_REQUIRE_TEST_DEPS") == "1" {
+			t.Fatalf("%s on PATH is not %s, which the pin names: set FLASHBROWSE_TEST_BINARY", found, want)
+		}
+		t.Skipf("%s on PATH is not %s, which the pin names (set FLASHBROWSE_TEST_BINARY)", found, want)
 	}
 	if os.Getenv("FLASHBROWSE_REQUIRE_TEST_DEPS") == "1" {
-		t.Fatalf("no flashbrowse binary available: set FLASHBROWSE_TEST_BINARY or put one on PATH")
+		t.Fatalf("no flashbrowse binary available: set FLASHBROWSE_TEST_BINARY or put %s on PATH", want)
 	}
 	t.Skip("no flashbrowse binary available (set FLASHBROWSE_TEST_BINARY)")
 	return ""

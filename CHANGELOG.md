@@ -24,6 +24,32 @@ change of that pin is a module change of its own.
   A minimal or distroless container that has glibc but no `ldd` was told it had
   none, and install refused the archive that host can run.
 
+### Fixed (second pass)
+
+- `Read` delivers a message the reader has already handed over before it reports
+  the end of the stream. Both channels became ready at once when the server
+  finished, and the select between them picked at random, so a final answer could
+  be reported as a closed connection (98 drops in 200 reads with the review's
+  harness, now none).
+- `Write` honours its context: a pipe holds 64 KiB, so a larger request to a
+  server that stopped reading parked the client for as long as the server lived.
+  The write now carries a pipe write deadline from the context.
+- A stopped child takes its descendants with it. They are signalled before the
+  child, for SIGTERM and SIGKILL alike, and a descendant that ignores SIGTERM is
+  killed on the clock after the child has exited and reparented it. `Spawn`'s
+  `Kill` and `Signal` cover the whole tree for the same reason.
+- An unrelated failure is no longer reported as a line-limit refusal: the last
+  write failure is consulted only when the connection is what ended, and a
+  line-limit error names its own side of the wire.
+- A negative timeout is refused instead of being replaced with a default in
+  silence, matching the negative output limit that was already refused.
+- A relative `BinaryPath` resolves against the directory the command runs in,
+  which is the per-call `Cwd`, not the client's own directory.
+- The two spec cases require the native binary the pin names: a different
+  `flashbrowse` on `PATH` now skips with the pin's version in the message instead
+  of failing the surface as if the spec had drifted.
+- The version announced to the MCP server is read from the pin.
+
 ## 1.13.0 - 2026-12-20
 
 The first release of the module at `github.com/nhrbuilds/flashbrowse-go`,
