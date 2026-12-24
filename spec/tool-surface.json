@@ -6,7 +6,7 @@
   "protocol_version": "2025-06-18",
   "server_info": {
     "name": "flashbrowse",
-    "version": "1.14.0"
+    "version": "1.14.1"
   },
   "capabilities": {
     "tools": {}

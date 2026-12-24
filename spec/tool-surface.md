@@ -3,7 +3,7 @@
 Generated from `flashbrowse mcp` answering `initialize` and `tools/list` by `tools/generate_spec.py`. Do not edit by hand.
 
 - Negotiated protocol revision: `2025-06-18` (requested `2025-06-18`)
-- Server: `flashbrowse` `1.14.0`
+- Server: `flashbrowse` `1.14.1`
 - Tools: 25
 
 | Tool | Required arguments | Description |

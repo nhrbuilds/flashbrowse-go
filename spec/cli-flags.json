@@ -2,7 +2,7 @@
   "schema": 1,
   "generated_by": "tools/generate_spec.py",
   "source": "the flashbrowse binary's own --help output",
-  "version": "flashbrowse 1.14.0",
+  "version": "flashbrowse 1.14.1",
   "global": {
     "about": "Browser controller and MCP server for LLM agents, over Chrome DevTools Protocol or Firefox WebDriver BiDi",
     "usage": "flashbrowse [OPTIONS] <COMMAND>",

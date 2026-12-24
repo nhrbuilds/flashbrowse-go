@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "repository": "nhrbuilds/flashbrowse",
-  "tag": "v1.14.0",
-  "version": "1.14.0",
-  "commit": "9815ab73720e5fb9d3b361c6279f7d88805d4211",
-  "release_url": "https://github.com/nhrbuilds/flashbrowse/releases/tag/v1.14.0",
+  "tag": "v1.14.1",
+  "version": "1.14.1",
+  "commit": "ffb0b8dc266ac0a60cdd4e1a3b332bf00446ce50",
+  "release_url": "https://github.com/nhrbuilds/flashbrowse/releases/tag/v1.14.1",
   "release_manifest": "release-manifest.json",
   "checksums": "SHA256SUMS",
   "assets": [
@@ -14,9 +14,9 @@
       "arch": "x86_64",
       "format": "tar.gz",
       "executable": "flashbrowse",
-      "size": 4449626,
-      "sha256": "268e35c101bed56e55000f33da6961792ca54dd4392f8d6587fe49ba7bf7cad7",
-      "binary_sha256": "9851d00a6c94cf5a3b3d30ced1840f465fd08e47dc2a1be4e5af7ff45b0268de",
+      "size": 4453458,
+      "sha256": "dd7b76822e579e82dbebafbbeb4488a25fcb9a1c2af444b9a28bc603efa75d64",
+      "binary_sha256": "8ab6111b336a7c1456d8e3adbafc80b924065a69345b113df4d1d0e697e1912e",
       "min_glibc": "2.39"
     },
     {
@@ -25,9 +25,9 @@
       "arch": "aarch64",
       "format": "tar.gz",
       "executable": "flashbrowse",
-      "size": 4253726,
-      "sha256": "7363ead934e4348939ecd9feb3f891dba4162d97ce6f3902f30a07184aa637cc",
-      "binary_sha256": "22616baaf392f7004ceda2a546a0af295edc7ce304ed86ebf4e73c9e14042ee4",
+      "size": 4254076,
+      "sha256": "f9edeaf9f540412381778db2b84f62dec8f791b62675fa2155837303dacc2efe",
+      "binary_sha256": "f4916fcc5d218c6924592ae05a5a26d8d8a644bcb3a8dbab17956bce4f479e00",
       "min_glibc": "2.39"
     },
     {
@@ -36,9 +36,9 @@
       "arch": "x86_64",
       "format": "tar.gz",
       "executable": "flashbrowse",
-      "size": 4310085,
-      "sha256": "cc6dae32c5a858536e5733efc16423a654939134c5949dcca16d8b003108ca17",
-      "binary_sha256": "4077ffa4a4fd100609c9945b2fc918ae13f8282792e0bed7971ca91e5c47349d",
+      "size": 4313000,
+      "sha256": "0d9a67ed757e09a03e72deb74e6acedca26afe716786e23b436962a732df2663",
+      "binary_sha256": "c5cc04558429c80aceac041fdb2a491a12618d6109f588ad530457904d61c7fe",
       "min_glibc": null
     },
     {
@@ -47,9 +47,9 @@
       "arch": "aarch64",
       "format": "tar.gz",
       "executable": "flashbrowse",
-      "size": 3985542,
-      "sha256": "865684e6e17aa393674895b7ab2a963453ae161c635e25e00ecfea6d99620878",
-      "binary_sha256": "8b5cb3bb19064e1cce97bb0b5931c48d48c4fba2e7b0db6c5e194e305d82c052",
+      "size": 3988825,
+      "sha256": "470206c1ec8c3398fef562b3455a3f28eba37ee3f80648de4f7bbedf52ee9707",
+      "binary_sha256": "01cb915dd47eaf932ccbd697d2ba58eb91f64fae8ece8ca6521b0bf629d3cf6e",
       "min_glibc": null
     },
     {
@@ -58,9 +58,9 @@
       "arch": "x86_64",
       "format": "zip",
       "executable": "flashbrowse.exe",
-      "size": 4923403,
-      "sha256": "4d6d686a2b2d6cb5d481d15505101246da01f3cbd5a170b1b7075053aaa74b99",
-      "binary_sha256": "f1c3a67a02085eb8151d35acdab53ef28557f0cce5596c16d003d077743c26ca",
+      "size": 4927351,
+      "sha256": "a2a91756946d55c5fc8a79ec58a32e449a982b7e650b325cdb4144c0fd219006",
+      "binary_sha256": "0e0e1a457d9f84edbb05dc8120fa6c15170e1602d374e56d88b61f7ce321a818",
       "min_glibc": null
     }
   ]

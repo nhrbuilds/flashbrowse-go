@@ -1,6 +1,6 @@
 # CLI surface
 
-Generated from `flashbrowse 1.14.0` by `tools/generate_spec.py`. Do not edit by hand.
+Generated from `flashbrowse 1.14.1` by `tools/generate_spec.py`. Do not edit by hand.
 
 Every client's typed API covers these flags; `tools/generate_spec.py --check` fails when the binary and this file disagree.
 
