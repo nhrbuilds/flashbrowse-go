@@ -27,7 +27,7 @@ The command line that forwards to the native CLI is
 
 ```bash
 go install github.com/nhrbuilds/flashbrowse-go/cmd/flashbrowse-go@latest
-flashbrowse-go --version          # flashbrowse 1.14.0
+flashbrowse-go --version          # flashbrowse 1.14.1
 flashbrowse-go open example.com   # the action tree, as the native binary writes it
 ```
 
@@ -110,7 +110,7 @@ Every typed method returns standard output exactly as the binary wrote it,
 without trimming or parsing. `Run` forwards any other command:
 
 ```go
-fmt.Print(must(client.Run(ctx, []string{"--version"}, nil)))   // "flashbrowse 1.14.0\n"
+fmt.Print(must(client.Run(ctx, []string{"--version"}, nil)))   // "flashbrowse 1.14.1\n"
 report := must(client.Doctor(ctx, &flashbrowse.DoctorOptions{JSON: true}))
 ```
 
@@ -290,8 +290,8 @@ accept is passed through untouched, and not managed.
 
 ## The pin and the release model
 
-This module is versioned with the native release it pins: the tag `v1.14.0`
-holds a package that drives native flashbrowse v1.14.0, and a new native release
+This module is versioned with the native release it pins: the tag `v1.14.1`
+holds a package that drives native flashbrowse v1.14.1, and a new native release
 is a new module version.
 
 The pin is written, never typed. `tools/sync_pins.py --tag vX.Y.Z` reads the
